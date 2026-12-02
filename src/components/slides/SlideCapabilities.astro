@@ -1,0 +1,48 @@
+---
+import { capabilities } from '../../data/projects';
+import { languages, tools, studying, coursework } from '../../data/profile';
+---
+
+<section class="slide" id="s7" aria-label="Skills">
+  <div class="skills-grid">
+    <div>
+      <div class="sk-h rv" style="--d:0">
+        <div class="eyebrow">07 — Capabilities</div>
+        <h2>What I bring to a desk.</h2>
+      </div>
+      <div class="cap-list">
+        {capabilities.map((c, i) => (
+          <div class="cap rv" style={`--d:${i + 1}`}>
+            <span class="n">{c.n}</span>
+            <div><h3>{c.title}</h3><p>{c.body}</p></div>
+            <span class={`tag${c.core ? ' core' : ''}`}>{c.tag}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="side-panel">
+      <div class="rv" style="--d:2">
+        <div class="panel-h">Languages</div>
+        <div class="lang">
+          {languages.map((l) => (
+            <div><span>{l.name}</span><em>{l.level}</em></div>
+          ))}
+        </div>
+      </div>
+      <div class="rv" style="--d:3">
+        <div class="panel-h">Tools &amp; systems</div>
+        <div class="tools">
+          {tools.map((t) => <span>{t}</span>)}
+        </div>
+        <div style="margin-top:10px;font:500 14.6px/1.55 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg)">
+          Studying — {studying}
+        </div>
+      </div>
+      <div class="rv" style="--d:4">
+        <div class="panel-h">Relevant coursework</div>
+        <div class="small">{coursework.join(' · ')}</div>
+      </div>
+    </div>
+  </div>
+</section>

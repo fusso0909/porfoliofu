@@ -1,0 +1,68 @@
+---
+import { demandRows, sample, entryPoint, studyNow, cannotClaim } from '../../data/binhduong-market';
+---
+
+<section class="slide" id="s6" aria-label="Binh Duong fit">
+  <div class="fit">
+    <div class="fit-l">
+      <div>
+        <div class="eyebrow rv" style="--d:0">06 — Why Binh Duong</div>
+        <h2 class="rv" style="--d:1;margin-top:17px;font-size:48px">I read what the plants are hiring for.</h2>
+      </div>
+      <p class="lede rv" style="--d:2;font-size:20px;line-height:1.45">
+        Before applying, I pulled 268 live Binh Duong job ads from CareerViet and coded the requirement text of the
+        <b style="color:var(--fg);font-weight:500">{sample.primarySample} finance, accounting and planning roles</b> among them.
+      </p>
+      <ul class="bul rv" style="--d:3">
+        <li>
+          <b>What that told me.</b> The zone does not hire capital-markets analysts. It hires people who close a month
+          on an ERP, reconcile a warehouse, cost a production order and file VAT on time.
+        </li>
+        <li>
+          <b>And where I actually enter.</b> Only <b>{entryPoint.noExperienceAds} of those {entryPoint.ofSample} ads</b>
+          accept no experience, so I am targeting junior accounting and cost-assistant roles.
+        </li>
+      </ul>
+      <div class="chips rv" style="--d:4;margin-bottom:9px">
+        <span class="chip">Binh Duong · HCMC</span><span class="chip">Factory finance</span><span class="chip">Available 11/2026</span>
+      </div>
+    </div>
+
+    <div class="fit-r">
+      <div class="demo rv" style="--d:2">
+        <div class="demo-h">
+          <span>What Binh Duong employers ask for</span><span></span><span>/ {sample.primarySample}</span>
+        </div>
+        {demandRows.map((row) => (
+          <div class={`demo-row${row.hot ? ' hot' : ''}`}>
+            <span class="n">{row.label}</span>
+            <span class="demo-bar"><i style={`--w:${row.pct / 100}`}></i></span>
+            <span class="p">{row.pct}%</span>
+          </div>
+        ))}
+        <div class="demo-foot">
+          {sample.primarySample} finance/accounting/planning ads, CareerViet Binh Duong, {sample.scrapedOn}. Multi-coded —
+          sums past 100%. A separate 55-ad sample returned the same rank order.
+        </div>
+      </div>
+
+      <div class="fit-block rv" style="--d:3">
+        <div class="fh">Where I am honest</div>
+        <div class="learn">
+          <div>
+            <em>Solid</em>
+            <span><b>Excel and document control.</b> Excel is the second most-requested skill on the list at <b>68%</b>.</span>
+          </div>
+          <div>
+            <em>No</em>
+            <span><b>No ERP hands-on, no VAT filing, no plant costing yet.</b></span>
+          </div>
+          <div>
+            <em>Now</em>
+            <span><b>Studying</b> {studyNow.join(', ')}.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

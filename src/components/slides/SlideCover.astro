@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/portrait.jpg';
+import { person, credentials } from '../../data/profile';
+---
+
+<section class="slide active" id="s1" aria-label="Cover">
+  <div class="cover-grid">
+    <div class="cover-left">
+      <div class="eyebrow rv" style="--d:0">Portfolio · 2026</div>
+      <h1>
+        <span class="rv" style="--d:1">{person.name}</span>
+        <span class="l2 rv" style="--d:2">Finance &amp; Banking<br />Stock Market · Industrial Finance</span>
+      </h1>
+      <p class="lede rv" style="--d:3">
+        Finance and Banking graduate from UEH. I clean and verify large transaction datasets, then turn them into
+        numbers a factory floor can act on — built for cost, planning and control roles in Binh Duong's industrial
+        zones.
+      </p>
+      <div class="cover-meta rv" style="--d:4">
+        <div><a href={`mailto:${person.email}`} target="_top" rel="noopener noreferrer">{person.email}</a></div>
+        <div class="num">{person.phone}</div>
+        <div>{person.location}</div>
+      </div>
+    </div>
+
+    <div class="portrait rv" style="--d:2">
+      <Image
+        class="portrait-img"
+        src={portrait}
+        alt={`${person.name} — portrait`}
+        widths={[386, 530]}
+        sizes="560px"
+        loading="eager"
+        fetchpriority="high"
+        quality={88}
+        format="webp"
+      />
+      <div class="portrait-cap">
+        <div><b>{person.name}</b>Finance &amp; Banking · UEH</div>
+        <div class="stamp">OPEN<br />TO WORK</div>
+      </div>
+    </div>
+
+    <div class="rail rv" style="--d:3">Available from {person.availableFrom}</div>
+  </div>
+</section>

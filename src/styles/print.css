@@ -1,0 +1,18 @@
+/* ── Print / PDF export: one 1920x1080 page per slide ──────── */
+/* ══════════ PRINT / PDF EXPORT ══════════ */
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  html,body{height:auto!important;width:1920px!important;margin:0!important;padding:0!important;overflow:visible!important;background:var(--ink)!important}
+  .chrome,.progress{display:none!important}
+  .deck{position:static!important;transform:none!important;width:1920px!important;height:auto!important;background:var(--ink)!important}
+  .slide{
+    position:relative!important;inset:auto!important;width:1920px!important;height:1080px!important;
+    background:var(--ink)!important;outline:2px solid var(--ink)!important;
+    opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important;
+    break-after:page;page-break-after:always;overflow:hidden!important;
+  }
+  .slide:last-child{break-after:avoid;page-break-after:avoid}
+  .slide .rv{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+}
+

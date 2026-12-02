@@ -1,0 +1,9 @@
+---
+import { ACTIVE } from '../../data/i18n';
+const t = ACTIVE;
+---
+
+<div class="ctrl" id="ctrl" role="group" aria-label={t.group.readingMode}>
+  <button type="button" data-mode="deck" class="on" aria-pressed="true">{t.modes.deck}</button>
+  <button type="button" data-mode="read" aria-pressed="false">{t.modes.read}</button>
+</div>

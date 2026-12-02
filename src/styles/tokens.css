@@ -1,0 +1,32 @@
+/* ── Design tokens ────────────────────────────────────────────
+   Palette is locked: navy/black + gold carry content; violet is a
+   retired UI accent kept only so older rules do not break.
+   ──────────────────────────────────────────────────────────── */
+:root{
+  --ink:#05080F;
+  --ink-1:#0A1020;
+  --navy:#0C1834;
+  --navy-2:#12224A;
+  --line:rgba(160,190,235,0.24);
+  --line-2:rgba(160,190,235,0.42);
+  --fg:#F0F4FC;
+  --fg-2:#E8EFFA;
+  --fg-3:#E8EFFA;
+  --gold:#E2C383;
+  --coral:#E08674;
+  --sans:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Consolas,monospace;
+  --pad:84px;
+  --chrome-pad:clamp(16px,2.8vw,64px);
+  --violet:#5D00FF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  background:var(--ink);
+  overscroll-behavior:none;
+}

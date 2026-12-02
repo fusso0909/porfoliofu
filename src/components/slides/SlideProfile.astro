@@ -1,0 +1,71 @@
+---
+import { credentials, factsForSlide02, targetRoles } from '../../data/profile';
+const { gpa, toeic, mos, excel } = credentials;
+---
+
+<section class="slide" id="s2" aria-label="Profile">
+  <div class="two">
+    <div>
+      <div>
+        <div class="eyebrow rv" style="--d:0">02 — Profile</div>
+        <h2 class="rv" style="--d:1;margin-top:19px;font-size:54px">Graduate. Analyst in progress.</h2>
+      </div>
+
+      <div class="comp rv" style="--d:2">
+        <div class="quote">
+          Correct data first, then the story the numbers tell. I would rather flag a suspicious series than publish a
+          clean-looking chart built on it.
+        </div>
+        <div>
+          <div class="tiny">Roles I am applying for</div>
+          <div class="small" style="margin-top:6px;color:var(--fg)">{targetRoles}</div>
+        </div>
+        <div class="rule"></div>
+        <div class="comp-row">
+          <div class="k">GPA</div>
+          <div>
+            <div class="num" style="font-size:26px;font-weight:300;letter-spacing:0">
+              {gpa.value} <em style="font-style:normal;color:var(--fg-3);font-size:.6em">/ {gpa.scale}</em>
+            </div>
+          </div>
+        </div>
+        <div class="comp-row">
+          <div class="k">English</div>
+          <div>
+            <div class="num" style="font-size:26px;font-weight:300;letter-spacing:0">
+              TOEIC {toeic.score} <em style="font-style:normal;color:var(--fg-3);font-size:.6em">/ {toeic.scale} · {toeic.year}</em>
+            </div>
+            <div class="bar" style={`--w:${toeic.ratio}`}><i></i></div>
+          </div>
+        </div>
+        <div class="comp-row">
+          <div class="k">Excel</div>
+          <div>
+            <div class="small" style="color:var(--fg)">
+              Advanced — PivotTable, XLOOKUP / <span style="white-space:nowrap">INDEX‑MATCH</span>, dashboards
+            </div>
+            <div class="bar" style={`--w:${excel.ratio}`}><i></i></div>
+          </div>
+        </div>
+        <div class="comp-row">
+          <div class="k">MOS</div>
+          <div>
+            <div class="small" style="color:var(--fg)">{mos.label} · {mos.year} certification</div>
+            <div class="bar" style={`--w:${mos.ratio}`}><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rv" style="--d:2">
+      <dl class="facts">
+        {factsForSlide02.map((row) => (
+          <Fragment>
+            <dt>{row.dt}</dt>
+            <dd set:html={row.dd} />
+          </Fragment>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
