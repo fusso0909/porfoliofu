@@ -19,5 +19,9 @@
     "astro": "^7.4.14",
     "preact": "^11.2.0"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
 }
