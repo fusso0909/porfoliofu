@@ -24,6 +24,7 @@
   --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Consolas,monospace;
   --pad:84px;
   --chrome-pad:clamp(16px,2.8vw,64px);
+  --violet:#5D00FF;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{
@@ -59,15 +60,43 @@ body{
 .chrome .brand b{color:var(--fg);letter-spacing:.14em;font-weight:500}
 .mark{width:15px;height:15px;flex:0 0 15px}
 .side{
-  position:absolute;right:clamp(8px,1.2vw,16px);top:50%;transform:translateY(-50%);
-  display:flex;flex-direction:column;gap:8px;pointer-events:auto;
+  position:absolute;right:clamp(22px,2.2vw,34px);top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:11px;pointer-events:auto;
 }
 .side button{
-  all:unset;cursor:pointer;width:24px;height:22px;display:grid;place-items:center;
+  all:unset;cursor:pointer;position:relative;
+  width:58px;height:26px;display:flex;align-items:center;justify-content:flex-end;
 }
-.side button i{display:block;width:14px;height:2px;background:rgba(220,229,244,.38);transition:width .35s,background .35s}
-.side button:hover i,.side button:focus-visible i{background:var(--fg-2);width:19px}
-.side button[aria-current="true"] i{background:var(--gold);width:22px}
+.side button i{
+  display:block;width:20px;height:3px;border-radius:2px;
+  background:rgba(93,0,255,.62);
+  transition:width .35s cubic-bezier(.16,.76,.28,1),background .3s,box-shadow .3s;
+}
+.side button:hover i,.side button:focus-visible i{
+  background:var(--violet);width:28px;box-shadow:0 0 12px rgba(93,0,255,.75);
+}
+.side button[aria-current="true"] i{
+  background:var(--violet);width:34px;box-shadow:0 0 14px rgba(93,0,255,.9);
+}
+.side .tip{
+  position:absolute;right:calc(100% - 15px);top:50%;
+  transform:translateY(-50%) translateX(6px);
+  font:500 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--fg);background:rgba(5,8,15,.97);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border:1px solid var(--violet);border-radius:2px;
+  padding:8px 13px;white-space:nowrap;pointer-events:none;z-index:6;
+  box-shadow:0 10px 30px rgba(0,0,0,.85),0 0 18px rgba(93,0,255,.22);
+  opacity:0;transition:opacity .2s ease,transform .2s cubic-bezier(.16,.76,.28,1);
+}
+.side .tip::before{
+  content:"";position:absolute;left:100%;top:50%;transform:translateY(-50%);
+  border:6px solid transparent;border-left-color:var(--violet);
+}
+
+.side button:hover .tip,.side button:focus-visible .tip{
+  opacity:1;transform:translateY(-50%) translateX(0);
+}
 .pager{
   position:absolute;right:calc(var(--chrome-pad) + 18px);bottom:clamp(14px,2.4vh,28px);
   font:500 clamp(12px,1vw,15px)/1 var(--mono);letter-spacing:.18em;color:var(--fg-3);
@@ -120,6 +149,10 @@ body{
   transition:opacity .55s ease,transform .78s cubic-bezier(.16,.76,.28,1),filter .55s ease,visibility 0s .78s;
   will-change:transform,opacity,filter;
   overflow:hidden;
+}
+body::after{
+  content:"";position:fixed;inset:0;border:3px solid var(--violet);
+  pointer-events:none;z-index:999;box-sizing:border-box;
 }
 .slide.prev{transform:translateY(-46px) scale(.985)}
 .slide.active{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:0s;z-index:2}
@@ -203,19 +236,19 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
 .facts{display:flex;flex-direction:column;justify-content:space-between;height:100%}
 .two>.rv{align-self:stretch;min-width:0}
 .two>div:first-child{display:flex;flex-direction:column;height:100%;min-width:0}
-.two>div:first-child>.comp{margin-top:auto}
+
 .facts dt,.facts dd{padding:11px 0;border-bottom:1px solid var(--line);font-size:22.4px}
 .facts dt{font:500 13.8px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);padding-right:28px;white-space:nowrap}
 .facts dd{color:var(--fg)}
 .facts dd em{color:var(--fg-2);font-style:normal}
-.comp{padding-top:16px;display:grid;gap:18px;align-content:end}
-.comp-row{padding:0;display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:baseline}
+.comp{padding-top:16px;display:grid;gap:22px;align-content:start;margin-top:clamp(30px,4.2vh,54px)}
+.comp-row{padding:18px 0;display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:baseline}
 .comp-row .k{font:500 13.8px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
 .bar{height:2px;background:rgba(160,190,235,.18);position:relative;margin-top:11px}
 .bar i{position:absolute;top:0;bottom:0;left:0;width:calc(var(--w,1) * 100%);background:var(--gold)}
 .quote{
   border-left:1px solid var(--gold);padding-left:24px;
-  font-size:21px;line-height:1.6;color:var(--fg-2);font-weight:300;font-style:normal;
+  font-size:22px;line-height:1.55;color:var(--fg-2);font-weight:300;font-style:normal;
 }
 
 /* ══════════ 03 EXPERIENCE ══════════ */
@@ -457,8 +490,10 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
 <section class="slide" id="s2" aria-label="Profile">
   <div class="two">
     <div>
-      <div class="eyebrow rv" style="--d:0">02 — Profile</div>
-      <h2 class="rv" style="--d:1;margin-top:19px;font-size:54px">Graduate. Analyst in progress.</h2>
+      <div>
+        <div class="eyebrow rv" style="--d:0">02 — Profile</div>
+        <h2 class="rv" style="--d:1;margin-top:19px;font-size:54px">Graduate. Analyst in progress.</h2>
+      </div>
       <div class="comp rv" style="--d:2">
         <div class="quote">Correct data first, then the story the numbers tell. I would rather flag a suspicious series than publish a clean-looking chart built on it.</div>
         <div>
@@ -467,8 +502,8 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
         </div>
         <div class="rule"></div>
         <div class="comp-row"><div class="k">GPA</div><div><div class="num" style="font-size:26px;font-weight:300;letter-spacing:0">3.0 <em style="font-style:normal;color:var(--fg-3);font-size:.6em">/ 4.0</em></div></div></div>
-        <div class="comp-row"><div class="k">English</div><div><div class="num" style="font-size:26px;font-weight:300;letter-spacing:0">TOEIC 875 <em style="font-style:normal;color:var(--fg-3);font-size:.6em">/ 990</em></div><div class="bar" style="--w:.884"><i></i></div></div></div>
-        <div class="comp-row"><div class="k">Excel</div><div><div class="small" style="color:var(--fg)">Advanced — PivotTable, XLOOKUP / INDEX-MATCH, dashboards</div><div class="bar" style="--w:.86"><i></i></div></div></div>
+        <div class="comp-row"><div class="k">English</div><div><div class="num" style="font-size:26px;font-weight:300;letter-spacing:0">TOEIC 875 <em style="font-style:normal;color:var(--fg-3);font-size:.6em">/ 990 · 2026</em></div><div class="bar" style="--w:.884"><i></i></div></div></div>
+        <div class="comp-row"><div class="k">Excel</div><div><div class="small" style="color:var(--fg)">Advanced — PivotTable, XLOOKUP / <span style="white-space:nowrap">INDEX‑MATCH</span>, dashboards</div><div class="bar" style="--w:.86"><i></i></div></div></div>
         <div class="comp-row"><div class="k">MOS</div><div><div class="small" style="color:var(--fg)">Microsoft Office Specialist · 2019 certification</div><div class="bar" style="--w:.78"><i></i></div></div></div>
       </div>
     </div>
@@ -479,7 +514,6 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
         <dt>Location</dt><dd>Ho Chi Minh City, Vietnam</dd>
         <dt>Recent role</dt><dd>Personal Customer Relations Intern<br><em>MB — Military Commercial Joint Stock Bank, Binh Duong Branch · 08/2026 – 10/2026</em></dd>
         <dt>Focus</dt><dd>Portfolio management · Investment analysis · Financial risk management</dd>
-        <dt>Certificates</dt><dd>TOEIC 875 / 990 <em>(2026)</em> · MOS 2019 <em>(2026)</em></dd>
         <dt>Languages</dt><dd>Vietnamese <em>(native)</em> · English <em>(professional working)</em></dd>
         <dt>Availability</dt><dd>Open from November 2026 · Ho Chi Minh City &amp; Binh Duong</dd>
       </dl>
@@ -593,53 +627,53 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
     <div class="stack" style="justify-content:space-between;height:100%">
       <div class="proj-index rv" style="--d:0"><b class="num">02</b><span>Academic project · Econometrics</span></div>
       <h2 class="rv" style="--d:1;font-size:46px">Volume–Volatility Dynamics on VN30 Stocks</h2>
-      <p class="lede rv" style="--d:2;font-size:19px">An automated <b style="color:var(--fg);font-weight:500">R econometric pipeline</b> (tidyverse, sandwich, vars, rugarch) over <b style="color:var(--fg);font-weight:500">1,245 daily observations</b> of five VN30 blue-chips — VCB, FPT, HPG, VNM, VIC — May 2025 to May 2026. Solo piece: I wrote the pipeline, ran every test and wrote the interpretation.</p>
+      <p class="lede rv" style="--d:2;font-size:19px">When a stock trades heavily, does the price move follow — or has it already happened? I tested that on <b style="color:var(--fg);font-weight:500">1,245 trading days</b> across five large Vietnamese stocks — VCB, FPT, HPG, VNM and VIC — from May 2025 to May 2026. Solo piece: I built the whole analysis in R, ran every test and wrote the findings.</p>
       <div class="tests rv" style="--d:3">
         <div>
-          <span class="t">ADF / OLS</span>
-          <span class="d">ADF confirmed stationarity (I(0)); residual diagnostics showed <b>autocorrelation, non-normality and fat tails</b> (kurtosis 4.59–7.12)</span>
+          <span class="t">Is the data safe to test?</span>
+          <span class="d">Markets spike; they are not tidy bell curves. The worst days here were <b>4.6 to 7.1×</b> more extreme than a normal curve predicts, so every test was built to absorb that instead of pretending it away.</span>
           <span class="ok">5 / 5</span>
         </div>
         <div>
-          <span class="t">MDH</span>
-          <span class="d">HAC Newey–West regressions: volume–volatility coefficient b<sub>1</sub> ∈ [0.0088, 0.0099], <b>p ≤ 0.004</b></span>
+          <span class="t">Do volume and price move together?</span>
+          <span class="d">Yes — on all five stocks, and strongly. A jump in trading volume and a swing in price <b>arrive at the same moment</b>, rather than one running ahead of the other.</span>
           <span class="ok">5 / 5</span>
         </div>
         <div>
-          <span class="t">GARCH-X</span>
-          <span class="d">GARCH(1,1)-X Student-t robustness: γ &gt; 0, p = 0 — VIC non-convergence diagnosed from near-normal kurtosis 2.95</span>
+          <span class="t">Does it survive a second method?</span>
+          <span class="d">Re-tested with a model built for risk that changes over time. Confirmed on <b>four of five</b>; the fifth could not be estimated at all, so it is reported as a limit rather than counted as a win.</span>
           <span class="ok">4 / 5</span>
         </div>
       </div>
       <div class="chips rv" style="--d:4">
-        <span class="chip">R</span><span class="chip">tidyverse</span><span class="chip">sandwich</span><span class="chip">vars</span><span class="chip">rugarch</span><span class="chip">1,245 observations</span>
+        <span class="chip">R</span><span class="chip">tidyverse</span><span class="chip">1,245 trading days</span><span class="chip">5 blue-chip stocks</span><span class="chip">12 months</span><span class="chip">Reproducible script</span>
       </div>
     </div>
 
     <div class="stack rv" style="--d:2;gap:22px;justify-content:space-between;height:100%">
       <div class="granger">
-        <div class="gr-h">Granger causality · AIC-selected VAR(4–5)</div>
+        <div class="gr-h">Which comes first? · tested both directions</div>
         <div class="gr-row no">
           <span class="gr-from">Volume</span>
           <span class="gr-arrow"></span>
-          <span class="gr-to">Volatility</span>
-          <span class="gr-v">0 / 5<small>rejected</small></span>
+          <span class="gr-to">Next price move</span>
+          <span class="gr-v">0 / 5<small>no signal</small></span>
         </div>
         <div class="gr-row yes">
-          <span class="gr-from">Volatility</span>
+          <span class="gr-from">Price move</span>
           <span class="gr-arrow"></span>
-          <span class="gr-to">Volume</span>
+          <span class="gr-to">Volume that follows</span>
           <span class="gr-v">5 / 5<small>confirmed</small></span>
         </div>
-        <div class="gr-note">SIAH tested both ways: <b>p ≤ 0.0325</b> only in the reverse direction.</div>
+        <div class="gr-note">Volume never predicted the next price move. A price move reliably predicted the volume that came after it.</div>
       </div>
       <div class="checks rv" style="--d:3">
-        <div><em>01</em><span>Stationarity established</span><span class="tiny">ADF, I(0)</span></div>
-        <div><em>02</em><span>Fat tails handled, not ignored</span><span class="tiny">Student-t</span></div>
-        <div><em>03</em><span>Robustness cross-checked</span><span class="tiny">GARCH-X</span></div>
-        <div><em>04</em><span>Causality direction tested both ways</span><span class="tiny">VAR</span></div>
+        <div><em>01</em><span>Checked the data was stable enough to test</span><span class="tiny">ADF test</span></div>
+        <div><em>02</em><span>Allowed for extreme days, not ignored</span><span class="tiny">Student-t model</span></div>
+        <div><em>03</em><span>Re-ran it a second way</span><span class="tiny">GARCH model</span></div>
+        <div><em>04</em><span>Tested which one leads, both ways</span><span class="tiny">VAR model</span></div>
       </div>
-      <div class="tiny" style="text-transform:none;letter-spacing:.01em;font-family:var(--sans);font-size:15px;line-height:1.45;color:var(--fg-3)">Finding: volume does not predict volatility on the VN30. Standalone volume-based trading indicators have no support in this sample.</div>
+      <div class="tiny" style="text-transform:none;letter-spacing:.01em;font-family:var(--sans);font-size:15px;line-height:1.45;color:var(--fg-3)">Finding: volume does not predict price swings on the VN30 — it follows them. A heavy-volume day is a symptom of a move already under way, not a warning of one still to come.</div>
     </div>
   </div>
 </section>
@@ -652,7 +686,7 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
         <div class="eyebrow rv" style="--d:0">06 — Why Binh Duong</div>
         <h2 class="rv" style="--d:1;margin-top:17px;font-size:48px">I read what the plants are hiring for.</h2>
       </div>
-      <p class="lede rv" style="--d:2;font-size:17px;line-height:1.45">Before applying, I pulled 268 live Binh Duong job ads from CareerViet and coded the requirement text of the <b style="color:var(--fg);font-weight:500">99 finance, accounting and planning roles</b> among them.</p>
+      <p class="lede rv" style="--d:2;font-size:20px;line-height:1.45">Before applying, I pulled 268 live Binh Duong job ads from CareerViet and coded the requirement text of the <b style="color:var(--fg);font-weight:500">99 finance, accounting and planning roles</b> among them.</p>
       <div class="bul rv" style="--d:3">
         <li><b>What that told me.</b> The zone does not hire capital-markets analysts. It hires people who close a month on an ERP, reconcile a warehouse, cost a production order and file VAT on time.</li>
         <li><b>And where I actually enter.</b> Only <b>12 of those 99 ads</b> accept no experience, so I am targeting junior accounting and cost-assistant roles.</li>
@@ -707,27 +741,27 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
       <div class="cap-list">
         <div class="cap rv" style="--d:1">
           <span class="n">01</span>
-          <div><h3>Advanced Excel &amp; modelling</h3><p>Large datasets, PivotTables, XLOOKUP / INDEX-MATCH, nested logic and reconciliation sheets that survive someone else opening the file — the skill 68% of Binh Duong ads ask for.</p></div>
+          <div><h3>Advanced Excel &amp; modelling</h3><p>Large datasets, PivotTables, lookups and reconciliation sheets that survive someone else opening the file. Asked for in 68% of local ads.</p></div>
           <span class="tag core">Core</span>
         </div>
         <div class="cap rv" style="--d:2">
           <span class="n">02</span>
-          <div><h3>Data control &amp; reconciliation</h3><p>Thousands of transaction records reviewed, normalised and reconciled — gap checks, duplicate removal, outlier flags, and a stated rule for every exclusion. Built to close a period, not to look tidy.</p></div>
+          <div><h3>Data control &amp; reconciliation</h3><p>Thousands of transaction records reviewed, normalised and reconciled — gap checks, duplicate removal, outlier flags, a stated rule for every exclusion.</p></div>
           <span class="tag core">Core</span>
         </div>
         <div class="cap rv" style="--d:3">
           <span class="n">03</span>
-          <div><h3>Management reporting</h3><p>Cost and variance summaries written so a production lead or a plant manager can act on them without a translator.</p></div>
+          <div><h3>Management reporting</h3><p>Cost and variance summaries a production lead can act on without a translator.</p></div>
           <span class="tag">Applied</span>
         </div>
         <div class="cap rv" style="--d:4">
           <span class="n">04</span>
-          <div><h3>Commercial &amp; process thinking</h3><p>Finance coursework applied to live cases, plus branch-floor exposure where a slow step in a process shows up immediately as a queue.</p></div>
+          <div><h3>Commercial &amp; process thinking</h3><p>Finance coursework applied to live cases, plus branch-floor exposure where a slow step shows up as a queue.</p></div>
           <span class="tag">Applied</span>
         </div>
         <div class="cap rv" style="--d:5">
           <span class="n">05</span>
-          <div><h3>Learning agility</h3><p>Adapted to unfamiliar internal systems inside a three-month internship, and self-taught the tools my projects needed; comfortable being the newest person in the room.</p></div>
+          <div><h3>Learning agility</h3><p>Adapted to unfamiliar systems in a three-month internship; self-taught the tools my projects needed.</p></div>
           <span class="tag">Trait</span>
         </div>
       </div>
@@ -743,17 +777,13 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
       <div class="rv" style="--d:3">
         <div class="panel-h">Tools &amp; systems</div>
         <div class="tools">
-          <span>Excel (advanced)</span><span>PivotTable</span><span>XLOOKUP</span><span>INDEX-MATCH</span><span>Excel dashboards</span><span>Power Query</span><span>R (applied)</span><span>Microsoft Office / MOS 2019</span><span>Dymanics 365</span>
+          <span>Excel (advanced)</span><span>PivotTable</span><span>XLOOKUP</span><span>INDEX-MATCH</span><span>Dashboards</span><span>Power Query</span><span>R (applied)</span><span>MS Office</span>
         </div>
-        <div style="margin-top:10px;font:500 14.6px/1.55 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg)">Studying — MISA / FAST bookkeeping, ERP cost flows</div>
+        <div style="margin-top:10px;font:500 14.6px/1.55 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg)">Studying — MISA / FAST, ERP cost flows</div>
       </div>
       <div class="rv" style="--d:4">
         <div class="panel-h">Relevant coursework</div>
         <div class="small">Financial Risk Management · Investment Analysis · Portfolio Management · Financial Markets · Corporate Finance · Quantitative Analysis</div>
-      </div>
-      <div class="rv" style="--d:5">
-        <div class="panel-h">Certificates</div>
-        <div class="small">TOEIC 875 / 990 <span style="color:var(--fg-3)">(2026)</span><br>Microsoft Office Specialist 2019 <span style="color:var(--fg-3)">(2026)</span></div>
       </div>
     </div>
   </div>
@@ -838,7 +868,9 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
     var b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-label','Slide '+(i+1)+': '+(s.getAttribute('aria-label')||''));
-    b.innerHTML = '<i></i>';
+    var names = ['Cover','Profile','Experience','Project 01','Project 02','Binh Duong','Capabilities','Contact'];
+    var lbl = names[i] || (s.getAttribute('aria-label') || ('Slide ' + (i+1)));
+    b.innerHTML = '<i></i><span class="tip">' + lbl + '</span>';
     b.addEventListener('click', function(){ go(i); });
     dotsWrap.appendChild(b);
   });
