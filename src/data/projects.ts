@@ -38,13 +38,13 @@ export const vn30Project = {
   kicker: 'Academic project · Econometrics',
   title: 'Volume–Volatility Dynamics on VN30 Stocks',
   lede:
-    'When a stock trades heavily, does the price move follow — or has it already happened? I tested that on <b>1,245 trading days</b> across five large Vietnamese stocks — VCB, FPT, HPG, VNM and VIC — from May 2025 to May 2026. Solo piece: I built the whole analysis in R, ran every test and wrote the findings.',
+    'When a stock trades heavily, does the price move follow — or has it already happened? I tested that on <b>249 trading days</b> across five large Vietnamese stocks — VCB, FPT, HPG, VNM and VIC — from May 2025 to May 2026, 1,245 observations in all. Solo piece: I built the whole analysis in R, ran every test and wrote the findings.',
   tickers: ['VCB', 'FPT', 'HPG', 'VNM', 'VIC'],
-  sample: { days: 1245, window: 'May 2025 – May 2026' },
+  sample: { days: 249, observations: 1245, window: 'May 2025 – May 2026' },
   tests: [
     {
       title: 'Is the data safe to test?',
-      body: 'Markets spike; they are not tidy bell curves. The worst days here were <b>4.6 to 7.1×</b> more extreme than a normal curve predicts, so every test was built to absorb that instead of pretending it away.',
+      body: 'Markets spike; they are not tidy bell curves. Four of the five stocks had fat tails — kurtosis <b>4.6 to 7.1×</b> a normal curve — so every test was built to absorb that instead of pretending it away.',
       result: '5 / 5',
       ok: true,
     },
@@ -61,7 +61,7 @@ export const vn30Project = {
       ok: true,
     },
   ],
-  chips: ['R', 'tidyverse', '1,245 trading days', '5 blue-chip stocks', '12 months', 'Reproducible script'],
+  chips: ['R', 'tidyverse', '249 sessions × 5 stocks', '5 blue-chip stocks', '12 months', 'Reproducible script'],
   granger: {
     heading: 'Which comes first? · tested both directions',
     rows: [
