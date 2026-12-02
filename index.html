@@ -53,11 +53,13 @@ body{
 /* ══════════ CHROME (VIEWPORT-PINNED) ══════════ */
 .chrome{position:fixed;inset:0;z-index:50;pointer-events:none;mix-blend-mode:normal}
 .chrome .brand{
-  position:absolute;left:var(--chrome-pad);top:clamp(14px,2.4vh,28px);
-  display:flex;align-items:center;gap:10px;
-  font:500 clamp(10.5px,0.9vw,12.5px)/1 var(--mono);letter-spacing:.24em;color:var(--fg-3);text-transform:uppercase;
+  position:absolute;left:16px;top:16px;width:56px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  font:500 9px/1.2 var(--mono);letter-spacing:.10em;color:var(--fg-3);text-transform:uppercase;
 }
-.chrome .brand b{color:var(--fg);letter-spacing:.14em;font-weight:500}
+.chrome .brand b,.chrome .brand span{display:block;white-space:nowrap}
+.chrome .brand b{color:var(--fg);letter-spacing:.10em;font-weight:500}
+.chrome .brand span{font-size:8.5px;letter-spacing:.06em}
 .mark{width:15px;height:15px;flex:0 0 15px}
 .side{
   position:absolute;right:clamp(22px,2.2vw,34px);top:50%;transform:translateY(-50%);
@@ -121,13 +123,15 @@ body{
 }
 .hint.gone{opacity:0}
 .ctrl{
-  position:absolute;left:var(--chrome-pad);top:calc(clamp(14px,2.4vh,28px) + 26px);
-  display:flex;gap:4px;pointer-events:auto;opacity:.55;transition:opacity .35s;
+  position:absolute;left:12px;top:76px;
+  display:flex;flex-direction:column;align-items:stretch;gap:4px;
+  width:64px;pointer-events:auto;opacity:.55;transition:opacity .35s;
 }
 .ctrl:hover,.ctrl:focus-within,.chrome:hover .ctrl{opacity:1}
 .ctrl button{
-  all:unset;cursor:pointer;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
-  color:var(--fg-2);border:1px solid var(--line-2);padding:4px 7px;border-radius:2px;background:rgba(5,8,15,.72);
+  all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;white-space:nowrap;
+  cursor:pointer;font:500 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--fg-2);border:1px solid var(--line-2);padding:7px 4px;border-radius:2px;background:rgba(5,8,15,.72);
   transition:color .25s,border-color .25s,background .25s;
 }
 .ctrl button:hover{color:var(--fg);border-color:var(--gold)}
@@ -433,20 +437,238 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
   .slide:last-child{break-after:avoid;page-break-after:avoid}
   .slide .rv{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
 }
+
+/* ══════════ UI PASS — CHROME SYSTEM ══════════ */
+
+/* The 3px neon frame and the violet nav ticks were the only elements outside
+   the deck's navy/gold/coral language. Retired; the ticks now read as part of it. */
+body::after{content:none}
+.side button{width:44px;height:34px}
+.side button i{width:16px;height:2px;border-radius:1px;background:rgba(160,190,235,.38)}
+.side button:hover i,.side button:focus-visible i{background:var(--fg-2);width:26px;box-shadow:none}
+.side button[aria-current="true"] i{background:var(--gold);width:34px;box-shadow:0 0 10px rgba(226,195,131,.4)}
+.side .tip{border-color:var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.85)}
+.side .tip::before{border-left-color:var(--gold)}
+.ctrl button{padding:7px 10px}
+
+/* Visible focus, everywhere */
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
+.nav-btn{width:34px;height:34px}
+
+/* The 68% Excel row, restated in the deck's own language.
+   Bleeds via negative margin so the columns stay aligned with the header. */
+.demo-row.hl{
+  margin:0 -12px;padding-left:12px;padding-right:12px;
+  background:linear-gradient(90deg,rgba(226,195,131,.16),rgba(226,195,131,.02));
+  box-shadow:inset 2px 0 0 var(--gold);
+}
+.demo-row.hl .n{color:var(--fg);font-weight:500}
+.demo-row.hl .p{color:var(--gold);font-weight:500}
+
+.learn-row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:baseline}
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* ══════════ READ MODE (wide screens) — every page stacked, natural scroll ══════════ */
+@media screen{
+  html.mode-read,body.mode-read,html.mode-doc,body.mode-doc{height:auto!important;overflow:visible!important}
+  html{scrollbar-color:rgba(160,190,235,.35) var(--ink)}
+  body.mode-deck{touch-action:pan-x pan-y pinch-zoom}
+  body.mode-read,body.mode-doc{touch-action:auto}
+  body.mode-read .deck{position:relative;left:auto;top:auto;width:1920px;transform-origin:0 0;will-change:auto}
+  body.mode-read .slide{
+    position:absolute;inset:auto;left:0;width:1920px;height:1080px;
+    opacity:1!important;visibility:visible!important;filter:none!important;transform:none!important;
+    transition:none;z-index:auto;
+  }
+  body.mode-read .slide .rv{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+}
+
+/* ══════════ NARROW — one page, one column, readable at real phone sizes ══════════ */
+@media screen and (max-width:1024px),screen and (max-height:560px){
+  html,body{height:auto!important;overflow-x:hidden;overflow-y:visible!important;touch-action:auto;overscroll-behavior-y:none}
+  body{font-size:16px;background:var(--ink)}
+  .deck{position:static;width:auto;height:auto;transform:none!important;will-change:auto}
+
+  .slide,.slide.prev,.slide.active{
+    position:relative;inset:auto;left:auto!important;top:auto!important;bottom:auto;
+    display:block;width:auto;height:auto;min-height:0;
+    padding:34px 20px 52px;
+    opacity:1!important;visibility:visible!important;filter:none!important;transform:none!important;
+    transition:none;z-index:auto;
+    border-bottom:1px solid var(--line);
+  }
+  .slide .rv{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+  #s1,#s8{padding:34px 20px 52px}
+
+  /* chrome collapses to a slim header over a scrim */
+  .chrome::before{content:"";position:fixed;left:0;right:0;top:0;height:56px;z-index:0;
+    background:linear-gradient(to bottom,var(--ink) 0%,rgba(5,8,15,.94) 55%,rgba(5,8,15,0) 100%);pointer-events:none}
+  .chrome .brand{left:16px;top:16px;width:auto;flex-direction:row;align-items:center;font-size:9.5px;letter-spacing:.2em;gap:7px;z-index:1}
+  .chrome .brand b,.chrome .brand span{display:inline;white-space:normal}
+  .chrome .brand b{letter-spacing:.12em}
+  .chrome .brand span{font-size:9.5px;letter-spacing:.2em}
+  .mark{width:12px;height:12px;flex:0 0 12px}
+  .ctrl,.side,.hint{display:none}
+  .pager{top:13px;bottom:auto;right:12px;gap:8px;font-size:12px;letter-spacing:.16em;z-index:1}
+  .pager s{width:14px}
+  .nav-btn{width:32px;height:32px;font-size:13px}
+  .progress{top:0;bottom:auto;height:2px;z-index:60}
+
+  /* type */
+  h1{font-size:clamp(34px,9vw,50px);line-height:1.08}
+  h2{font-size:clamp(23px,6.2vw,32px);line-height:1.18}
+  h3{font-size:17px;line-height:1.32}
+  .lede{font-size:16.5px;line-height:1.58;max-width:none}
+  .small{font-size:15.5px;line-height:1.55}
+  .tiny{font-size:11.4px;line-height:1.45;letter-spacing:.13em}
+  .eyebrow{font-size:11px;letter-spacing:.16em;gap:10px}
+  .eyebrow::before{width:18px;flex:0 0 18px}
+  .quote{font-size:16.5px;padding-left:16px}
+
+  /* 01 cover */
+  .cover-grid{position:static;inset:auto;display:flex;flex-direction:column;gap:24px;align-items:stretch}
+  .cover-left{padding:0;gap:16px}
+  .cover-left h1 .l2{font-size:.44em;letter-spacing:.06em;margin-top:.3em}
+  .cover-meta{flex-direction:column;align-items:flex-start;gap:5px;margin-top:6px}
+  .cover-meta div{font-size:13.5px}
+  .cover-meta div+div{padding-left:0}
+  .cover-meta div+div::before{display:none}
+  .portrait{height:auto;aspect-ratio:4/5;max-height:none}
+  .portrait-cap{left:14px;right:14px;bottom:12px;font-size:10.5px;letter-spacing:.1em}
+  .portrait-cap b{font-size:12px}
+  .portrait-cap .stamp{width:56px;height:56px;flex:0 0 56px;font-size:9.5px;line-height:1.3}
+  .rail{display:none}
+
+  /* 02 profile */
+  .two{display:block;height:auto;gap:0}
+  .two>div:first-child,.two>.rv{display:block;height:auto;min-width:0}
+  .comp{margin-top:24px;gap:0;padding-top:0}
+  .comp-row{grid-template-columns:1fr;gap:3px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .comp-row .k{font-size:11px}
+  .facts{display:block;height:auto;margin-top:26px;padding-top:14px;border-top:1px solid var(--line)}
+  .facts dt,.facts dd{font-size:15.5px;padding:0 0 9px;border-bottom:0;white-space:normal}
+  .facts dt{font-size:11px;padding-top:11px;padding-bottom:3px}
+  .facts dt:first-child{padding-top:0}
+  .facts dd{border-bottom:1px solid var(--line);padding-bottom:12px}
+  .facts dd:last-child{border-bottom:0;padding-bottom:0}
+  .comp .quote{margin-bottom:8px}
+  .comp-row .bar{margin-top:9px}
+  .attr>div:first-child{flex-wrap:wrap;row-gap:3px}
+  .attr>div:first-child .tiny:last-child{white-space:nowrap}
+
+  /* 03 experience */
+  .exp-head{display:block;padding-bottom:16px}
+  .exp-title h2 small{font-size:.52em;margin-top:.55em}
+  .stagemark{text-align:left;margin-top:14px}
+  .stagemark b{font-size:26px}
+  .stagemark span{font-size:11px}
+  .duo{grid-template-columns:1fr;gap:26px;padding-top:20px}
+  .blk .tiny{margin-bottom:10px}
+  .bul{gap:12px}
+  .bul li{font-size:15.5px;line-height:1.5;padding-left:16px}
+  .learn-row{grid-template-columns:1fr;gap:2px}
+  .learn-row .tiny{padding-top:9px}
+
+  /* 04 / 05 projects */
+  .proj{display:block;height:auto;gap:0;padding-top:0!important}
+  .proj .stack{display:flex;height:auto!important;justify-content:flex-start!important;gap:16px!important}
+  .proj-index b{font-size:38px}
+  .proj-index span{font-size:10.5px;letter-spacing:.12em}
+  .chips{gap:5px;margin-top:8px;margin-bottom:0!important}
+  .chip{font-size:10.5px;padding:5px 7px;letter-spacing:.08em}
+  .kpi{margin-top:8px}
+  .kpi>div{padding:11px 0}
+  .kpi>div:nth-child(odd){padding-right:12px}
+  .kpi>div:nth-child(even){padding-left:12px}
+  .kpi .v{font-size:clamp(17px,4.6vw,22px)}
+  .kpi .l{font-size:10.5px;margin-top:5px}
+  .attr{gap:12px}
+  .attr-row{grid-template-columns:40px minmax(0,1fr);gap:10px}
+  .attr-bars div{grid-template-columns:46px minmax(0,1fr) 54px;gap:7px}
+  .attr-bars .cap{font-size:10px}
+  .attr-bars .val{font-size:11px}
+  .track{height:5px}
+  .tests>div{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "d ok";row-gap:4px;padding:11px 0}
+  .tests .t{grid-area:t;font-size:10.5px;letter-spacing:.06em;white-space:normal}
+  .tests .d{grid-area:d;font-size:14.5px;padding-right:8px}
+  .tests .ok,.tests .no{grid-area:ok;font-size:12px;align-self:start}
+  .granger{padding:14px}
+  .gr-h{font-size:10.5px;letter-spacing:.1em;padding-bottom:8px}
+  .gr-row{grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);grid-template-areas:"from arrow to" "v v v";row-gap:7px;padding:10px 0}
+  .gr-from{grid-area:from;font-size:10.5px;white-space:normal}
+  .gr-arrow{grid-area:arrow}
+  .gr-to{grid-area:to;font-size:10.5px;white-space:normal}
+  .gr-v{grid-area:v;text-align:left;font-size:12.5px}
+  .gr-v small{display:inline;margin-left:8px;font-size:10px}
+  .gr-note{font-size:11px;line-height:1.5}
+  .checks div{grid-template-columns:18px minmax(0,1fr) auto;gap:8px;font-size:14.5px}
+  .checks em{font-size:11px}
+
+  /* 06 binh duong */
+  .fit{display:block;height:auto;gap:0}
+  .fit-l,.fit-r{display:flex;flex-direction:column;height:auto;justify-content:flex-start;gap:16px;padding-bottom:0}
+  .demo{margin-top:10px}
+  .demo-h{grid-template-columns:minmax(0,1fr) 52px 40px;gap:9px;font-size:10px;letter-spacing:.04em;padding-bottom:7px}
+  .demo-row{grid-template-columns:minmax(0,1fr) 52px 40px;gap:9px;padding:7px 0}
+  .demo-row .n{font-size:14px;line-height:1.35}
+  .demo-row .p{font-size:11px}
+  .demo-bar{height:4px}
+  .demo-row.hl{margin:0 -12px;padding-left:12px;padding-right:12px}
+  .demo-foot{font-size:10.5px;line-height:1.5}
+  .fit-block{margin-top:6px;padding:13px}
+  .fit-block .fh{font-size:10.5px}
+  .learn div{grid-template-columns:auto minmax(0,1fr);gap:7px;font-size:14px}
+  .learn em{font-size:9.5px;padding:3px 4px;letter-spacing:.06em}
+
+  /* 07 skills */
+  .skills-grid{display:block;height:auto}
+  .sk-h{margin-bottom:14px;gap:10px}
+  .cap{grid-template-columns:26px minmax(0,1fr);grid-template-areas:"n body" "n tag";gap:4px 12px;padding:14px 0}
+  .cap .n{grid-area:n;padding-top:2px}
+  .cap>div{grid-area:body}
+  .cap .tag{grid-area:tag;justify-self:start;margin-top:6px;font-size:10px;min-width:0;padding:4px 7px}
+  .cap h3{margin-bottom:4px}
+  .cap p{font-size:14.5px;max-width:none}
+  .side-panel{display:block;height:auto;margin-top:26px}
+  .side-panel>div{margin-bottom:20px}
+  .panel-h{font-size:10.5px;padding-bottom:8px}
+  .lang div{font-size:16px}
+  .lang div em{font-size:10.5px}
+  .tools span{font-size:10.5px;padding:5px 7px}
+
+  /* 08 closing */
+  .close-wrap{position:static;inset:auto;display:block}
+  .close-l{display:flex;flex-direction:column;justify-content:flex-start;gap:14px;padding:0;height:auto}
+  .close-r{display:flex;flex-direction:column;justify-content:flex-start;gap:16px;height:auto;
+    margin:26px -20px -52px;padding:24px 20px 30px;border-left:0;border-top:1px solid var(--line)}
+  .contact a,.contact div{grid-template-columns:66px minmax(0,1fr);gap:12px;padding:13px 0;font-size:15px}
+  .contact>a>span:first-child,.contact>div>span:first-child{font-size:10.5px;letter-spacing:.1em}
+  .contact>a>span:last-child,.contact>div>span:last-child{font-size:15.5px;word-break:break-word}
+  .contact>a:last-child,.contact>div:last-child{border-bottom:0}
+  .close-note{margin-top:2px;padding-top:18px;gap:9px;border-top:1px solid var(--line-2)}
+  .close-note p{font-size:14px;line-height:1.55}
+  .close-note p.tiny{font-size:11.5px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .cap,.side button i,.nav-btn,.contact a,.progress{transition:none!important}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
 
 <div class="progress" id="prog"></div>
+<div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
 
 <div class="chrome">
   <div class="brand">
     <svg class="mark" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" fill="none" stroke="#E2C383" stroke-width="1"/><path d="M5 11V5h4.2a2 2 0 0 1 0 4H5" fill="none" stroke="#F0F4FC" stroke-width="1"/></svg>
     <b>PX PHU</b> <span>/ Portfolio</span>
   </div>
-  <div class="ctrl" id="ctrl" aria-label="Reading mode">
-    <button type="button" data-mode="scroll" class="on">Scroll</button>
-    <button type="button" data-mode="slides">Slides</button>
+  <div class="ctrl" id="ctrl" role="group" aria-label="Reading mode">
+    <button type="button" data-mode="deck" class="on" aria-pressed="true">Scroll</button>
+    <button type="button" data-mode="read" aria-pressed="false">Read</button>
   </div>
   <nav class="side" id="dots" aria-label="Slides"></nav>
   <div class="pager">
@@ -546,20 +768,20 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
       <div class="blk rv" style="--d:2">
         <div class="tiny">What it taught me — and where it points</div>
         <div style="display:grid;gap:18px">
-          <div style="display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:baseline">
+          <div class="learn-row">
             <span class="tiny" style="letter-spacing:.12em;color:var(--gold)">Compliance</span>
             <span class="small" style="color:var(--fg)">Document discipline is not paperwork — it is the audit trail behind every number reported upward.</span>
           </div>
-          <div style="display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:baseline">
+          <div class="learn-row">
             <span class="tiny" style="letter-spacing:.12em;color:var(--gold)">Data hygiene</span>
             <span class="small" style="color:var(--fg)">Customer records are only useful if they are complete and correct — the same rule applies to market data.</span>
           </div>
-          <div style="display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:baseline">
+          <div class="learn-row">
             <span class="tiny" style="letter-spacing:.12em;color:var(--gold)">Cross-team</span>
             <span class="small" style="color:var(--fg)">Explaining a number clearly to whoever has to act on it — a customer at the counter, or a production lead on the floor.</span>
           </div>
           <div class="rule" style="margin-top:4px"></div>
-          <div style="display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:baseline">
+          <div class="learn-row">
             <span class="tiny" style="letter-spacing:.12em">Next step</span>
             <span class="small" style="color:var(--fg-2)">Move from the front counter to the numbers behind the operation — cost, inventory and management reporting inside a manufacturing plant.</span>
           </div>
@@ -575,14 +797,14 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
     <div class="stack" style="justify-content:space-between;height:100%">
       <div class="proj-index rv" style="--d:0"><b class="num">01</b><span>Academic project · Portfolio optimisation</span></div>
       <h2 class="rv" style="--d:1;font-size:46px">5-Asset Portfolio Optimization &amp; Risk Attribution Model</h2>
-      <p class="lede rv" style="--d:2;font-size:19px">Built a 29-sheet NAV tracking and portfolio optimization framework<b style="color:var(--fg);font-weight:500"> 1.0B VND simulated fund</b> — five equities against the VN-Index, 56 trading sessions — optimised with Excel Solver, Power Query <p>
+      <p class="lede rv" style="--d:2;font-size:19px">Built a 29-sheet NAV tracking and portfolio optimization framework<b style="color:var(--fg);font-weight:500"> 1.0B VND simulated fund</b> — five equities against the VN-Index, 56 trading sessions — optimised with Excel Solver, Power Query</p>
         <p class="lede rv" style="--d:2;font-size:19px">My seat on the five-person team was <b style="color:var(--fg);font-weight:500">portfolio management and risk control</b> — collecting and cleaning the price series, running the Sharpe analysis, and building the tracking dashboard.</p>
-      <div class="bul rv" style="--d:3">
+      <ul class="bul rv" style="--d:3">
         <li><b>Mean–variance Sharpe maximisation.</b> Optimized tangency weights to significantly boost in-sample risk-adjusted returns while compressing daily volatility.</li>
         <li><b>Risk attribution exposed the real problem.</b> Checking risk share showed that one small holding drove over half the total risk, and after rebalancing, a single sector held most of the money and risk—causing the fund to drop harder than the market during the test period.</li>
         <li><b>Conclusion.</b> Standard optimization chases past performance and bets too heavily on flawed estimates, proving that strict limits on asset weights are mandatory.</li>
         <li><b>Why it transfers to a plant.</b> Managing a detailed, dated tracking workbook with a full audit trail requires the exact same discipline as factory cost sheets, where every number links to a source document and every month balances cleanly.</li>
-      </div>
+      </ul>
       <div class="chips rv" style="--d:4">
         <span class="chip">Excel Solver</span><span class="chip">Power Query</span><span class="chip">29-sheet model</span><span class="chip">NAV tracking</span><span class="chip">MCR attribution</span><span class="chip">Sharpe max</span>
       </div>
@@ -687,10 +909,10 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
         <h2 class="rv" style="--d:1;margin-top:17px;font-size:48px">I read what the plants are hiring for.</h2>
       </div>
       <p class="lede rv" style="--d:2;font-size:20px;line-height:1.45">Before applying, I pulled 268 live Binh Duong job ads from CareerViet and coded the requirement text of the <b style="color:var(--fg);font-weight:500">99 finance, accounting and planning roles</b> among them.</p>
-      <div class="bul rv" style="--d:3">
+      <ul class="bul rv" style="--d:3">
         <li><b>What that told me.</b> The zone does not hire capital-markets analysts. It hires people who close a month on an ERP, reconcile a warehouse, cost a production order and file VAT on time.</li>
         <li><b>And where I actually enter.</b> Only <b>12 of those 99 ads</b> accept no experience, so I am targeting junior accounting and cost-assistant roles.</li>
-      </div>
+      </ul>
       <div class="chips rv" style="--d:4;margin-bottom:9px">
         <span class="chip">Binh Duong · HCMC</span><span class="chip">Factory finance</span><span class="chip">Available 11/2026</span>
       </div>
@@ -700,11 +922,11 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
       <div class="demo rv" style="--d:2">
         <div class="demo-h"><span>What Binh Duong employers ask for</span><span></span><span>/ 99</span></div>
         <div class="demo-row hot"><span class="n">ERP / accounting software (MISA, Fast, SAP, Oracle)</span><span class="demo-bar"><i style="--w:.70"></i></span><span class="p">70%</span></div>
-        <div class="demo-row hot" style="font-size: 1.15em; font-weight: 600; padding: 12px 16px; background: #ffffff; border-left: 4px solid #f97316; border-radius: 8px; transform: scale(1.02);">
-  <span class="n" style="color: #111827;">Advanced Excel — lookup, PivotTable</span>
-  <span class="demo-bar" style="height: 10px;"><i style="--w:.68; background: #f97316;"></i></span>
-  <span class="p" style="color: #ea580c; font-weight: 700;">68%</span>
-</div>
+        <div class="demo-row hot hl">
+          <span class="n">Advanced Excel — lookup, PivotTable</span>
+          <span class="demo-bar"><i style="--w:.68"></i></span>
+          <span class="p">68%</span>
+        </div>
         <div class="demo-row"><span class="n">Voucher handling, journal entries, bookkeeping</span><span class="demo-bar"><i style="--w:.53"></i></span><span class="p">53%</span></div>
         <div class="demo-row"><span class="n">Receivables / payables, reconciliation</span><span class="demo-bar"><i style="--w:.42"></i></span><span class="p">42%</span></div>
         <div class="demo-row"><span class="n">Inventory: stocktake, in-out-stock</span><span class="demo-bar"><i style="--w:.41"></i></span><span class="p">41%</span></div>
@@ -820,153 +1042,273 @@ h3{font-weight:500;letter-spacing:0;font-size:23px;line-height:1.3;color:var(--f
 
 <script>
 (function(){
-  // ── iframe-safe storage helper (prevents SecurityError in Google Sites sandbox)
-  var memStore = {};
-  function storeGet(k, fallback){
-    try {
-      var v = window.sessionStorage.getItem(k);
-      return v !== null ? v : fallback;
-    } catch(e){
-      return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : fallback;
-    }
+  'use strict';
+
+  /* ── iframe-safe storage (Google Sites sandbox) ── */
+  var memStore={};
+  function storeGet(k,f){
+    try{ var v=window.sessionStorage.getItem(k); return v!==null?v:f; }
+    catch(e){ return Object.prototype.hasOwnProperty.call(memStore,k)?memStore[k]:f; }
   }
-  function storeSet(k, v){
-    memStore[k] = String(v);
-    try { window.sessionStorage.setItem(k, String(v)); } catch(e){}
+  function storeSet(k,v){
+    memStore[k]=String(v);
+    try{ window.sessionStorage.setItem(k,String(v)); }catch(e){}
   }
 
-  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  var dotsWrap = document.getElementById('dots');
-  var pg = document.getElementById('pg'), pgt = document.getElementById('pgt');
-  var prog = document.getElementById('prog'), hint = document.getElementById('hint');
-  var deck = document.getElementById('deck');
-  var btnPrev = document.getElementById('btnPrev'), btnNext = document.getElementById('btnNext');
-  var N = slides.length, cur = 0;
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var dotsWrap=document.getElementById('dots');
+  var pg=document.getElementById('pg'), pgt=document.getElementById('pgt');
+  var prog=document.getElementById('prog'), hint=document.getElementById('hint');
+  var deck=document.getElementById('deck');
+  var btnPrev=document.getElementById('btnPrev'), btnNext=document.getElementById('btnNext');
+  var ctrl=document.getElementById('ctrl'), live=document.getElementById('live');
+  var N=slides.length, cur=0, lock=false;
 
-  pgt.textContent = String(N).padStart(2,'0');
+  var NAMES=['Cover','Profile','Experience','Project 01','Project 02','Binh Duong fit','Capabilities','Contact'];
+  pgt.textContent=String(N).padStart(2,'0');
 
-  // ── fit 1920x1080 canvas seamlessly into any Google Sites viewport/iframe
-  function fit(){
-    var vw = document.documentElement.clientWidth || window.innerWidth;
-    var vh = document.documentElement.clientHeight || window.innerHeight;
-    if(!vw || !vh) return;
-    var s = Math.min(vw / 1920, vh / 1080);
-    var ox = Math.round((vw - 1920 * s) / 2);
-    var oy = Math.round((vh - 1080 * s) / 2);
-    deck.style.transform = 'translate3d(' + ox + 'px,' + oy + 'px,0) scale(' + s + ')';
-  }
-  window.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', fit);
-  window.addEventListener('load', fit);
-  if(typeof ResizeObserver !== 'undefined'){
-    new ResizeObserver(fit).observe(document.documentElement);
-  }
-  fit();
+  var mqNarrow=window.matchMedia('(max-width:1024px), (max-height:560px)');
+  var mqReduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var userMode=storeGet('pxp-mode','deck')==='read'?'read':'deck';
 
-  // ── nav dots
+  function mode(){ return mqNarrow.matches?'doc':userMode; }
+  function motion(){ return mqReduce.matches?'auto':'smooth'; }
+
+  /* ── nav dots ── */
   slides.forEach(function(s,i){
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-label','Slide '+(i+1)+': '+(s.getAttribute('aria-label')||''));
-    var names = ['Cover','Profile','Experience','Project 01','Project 02','Binh Duong','Capabilities','Contact'];
-    var lbl = names[i] || (s.getAttribute('aria-label') || ('Slide ' + (i+1)));
-    b.innerHTML = '<i></i><span class="tip">' + lbl + '</span>';
-    b.addEventListener('click', function(){ go(i); });
+    var b=document.createElement('button');
+    var lbl=NAMES[i]||s.getAttribute('aria-label')||('Slide '+(i+1));
+    b.type='button';
+    b.setAttribute('aria-label','Slide '+(i+1)+': '+lbl);
+    b.innerHTML='<i></i><span class="tip">'+lbl+'</span>';
+    b.addEventListener('click',function(){ navigate(i); });
     dotsWrap.appendChild(b);
   });
-  var dots = Array.prototype.slice.call(dotsWrap.children);
+  var dots=[].slice.call(dotsWrap.children);
 
-  var mode = storeGet('pxp-mode', 'scroll');
-  var lock = false;
-
-  function go(i, force){
-    i = Math.max(0, Math.min(N - 1, i));
-    if(i === cur && !force) return;
-    slides.forEach(function(s,k){
-      s.classList.toggle('active', k === i);
-      s.classList.toggle('prev', k < i);
-    });
-    cur = i;
-    pg.textContent = String(i + 1).padStart(2,'0');
-    prog.style.width = (i / (N - 1) * 100) + '%';
-    dots.forEach(function(d,k){ d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
-    btnPrev.disabled = (i === 0);
-    btnNext.disabled = (i === N - 1);
-    if(i > 0) hint.classList.add('gone');
-    if(mode === 'scroll'){
-      lock = true;
-      setTimeout(function(){ lock = false; }, 680);
-    }
-    storeSet('pxp-slide', i);
+  /* ── layout: deck = one 1920x1080 page scaled to fit ── */
+  function layoutDeck(){
+    var vw=document.documentElement.clientWidth||window.innerWidth;
+    var vh=document.documentElement.clientHeight||window.innerHeight;
+    if(!vw||!vh) return;
+    var s=Math.min(vw/1920,vh/1080);
+    deck.style.transform='translate3d('+Math.round((vw-1920*s)/2)+'px,'+Math.round((vh-1080*s)/2)+'px,0) scale('+s+')';
+  }
+  /* ── layout: read = the same pages stacked, scaled to width ── */
+  function readScale(){
+    var vw=document.documentElement.clientWidth||1920;
+    return Math.min(1,vw/1920);
+  }
+  function layoutRead(){
+    var vw=document.documentElement.clientWidth||1920;
+    var k=readScale();
+    var ox=Math.max(0,Math.round((vw-1920*k)/2));
+    deck.style.transform='translate3d('+ox+'px,0,0) scale('+k+')';
+    deck.style.height=(N*1080*k)+'px';
+    slides.forEach(function(s,i){ s.style.top=(i*1080)+'px'; });
   }
 
-  btnPrev.addEventListener('click', function(){ go(cur - 1); });
-  btnNext.addEventListener('click', function(){ go(cur + 1); });
+  /* ── indicators ── */
+  function setIndex(i,quiet){
+    i=Math.max(0,Math.min(N-1,i));
+    var changed=(i!==cur);
+    cur=i;
+    pg.textContent=String(i+1).padStart(2,'0');
+    if(mode()==='deck'){
+      slides.forEach(function(s,k){
+        s.classList.toggle('active',k===i);
+        s.classList.toggle('prev',k<i);
+      });
+      prog.style.width=(N>1?(i/(N-1)*100):100)+'%';
+      if(i>0) hint.classList.add('gone');
+    }
+    dots.forEach(function(d,k){
+      if(k===i){ d.setAttribute('aria-current','true'); }
+      else{ d.removeAttribute('aria-current'); }
+    });
+    btnPrev.disabled=(i===0);
+    btnNext.disabled=(i===N-1);
+    if(changed&&!quiet&&live){ live.textContent='Slide '+(i+1)+' of '+N+', '+NAMES[i]; }
+    storeSet('pxp-slide',i);
+    try{ history.replaceState(null,'','#s'+(i+1)); }catch(e){}
+  }
 
-  // ── ensure keyboard focus inside iframe on first interaction
-  window.addEventListener('pointerdown', function(){
-    try { window.focus(); } catch(e){}
-  }, {passive:true});
+  function scrollToSlide(i,smooth){
+    var m=mode();
+    if(m==='read'){
+      window.scrollTo({top:Math.round(i*1080*readScale()),behavior:smooth?motion():'auto'});
+    }else if(m==='doc'){
+      var el=slides[i];
+      var y=el.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop||0)-6;
+      window.scrollTo({top:Math.max(0,Math.round(y)),behavior:smooth?motion():'auto'});
+    }
+  }
 
-  // ── wheel / trackpad anywhere in viewport
-  var acc = 0, accT = 0;
-  window.addEventListener('wheel', function(e){
-    if(mode !== 'scroll' || e.ctrlKey) return;
+  function navigate(i){
+    i=Math.max(0,Math.min(N-1,i));
+    if(mode()==='deck'){
+      if(i===cur) return;
+      lock=true;
+      setTimeout(function(){ lock=false; },420);
+      setIndex(i);
+    }else{
+      setIndex(i);
+      scrollToSlide(i,true);
+    }
+  }
+
+  /* ── mode ── */
+  function apply(){
+    var m=mode();
+    ['mode-deck','mode-read','mode-doc'].forEach(function(c){
+      document.documentElement.classList.remove(c);
+      document.body.classList.remove(c);
+    });
+    document.documentElement.classList.add('mode-'+m);
+    document.body.classList.add('mode-'+m);
+
+    deck.style.transform='';
+    deck.style.height='';
+    slides.forEach(function(s){ s.style.top=''; });
+
+    if(m==='deck'){ layoutDeck(); watch(false); }
+    else if(m==='read'){ layoutRead(); watch(true); }
+    else{ watch(true); }
+
+    Array.prototype.forEach.call(ctrl.children,function(b){
+      var on=(b.dataset.mode===userMode);
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+
+  /* ── which page is on screen, while scrolling ── */
+  var io=null;
+  function watch(on){
+    if(on){
+      if(io||!('IntersectionObserver' in window)) return;
+      io=new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if(!en.isIntersecting) return;
+          var i=slides.indexOf(en.target);
+          if(i>-1&&i!==cur) setIndex(i);
+        });
+      },{rootMargin:'-46% 0px -46% 0px',threshold:0});
+      slides.forEach(function(s){ io.observe(s); });
+    }else if(io){
+      io.disconnect(); io=null;
+    }
+  }
+
+  window.addEventListener('scroll',function(){
+    if(mode()==='deck') return;
+    var d=document.documentElement;
+    var max=(d.scrollHeight-d.clientHeight)||1;
+    var top=window.pageYOffset||d.scrollTop||0;
+    prog.style.width=Math.max(0,Math.min(100,top/max*100))+'%';
+  },{passive:true});
+
+  /* ── wheel / trackpad (deck mode only; read + narrow scroll natively) ── */
+  var acc=0, accT=0;
+  window.addEventListener('wheel',function(e){
+    if(mode()!=='deck'||e.ctrlKey||e.metaKey) return;
     e.preventDefault();
     if(lock) return;
-    var now = Date.now();
-    if(now - accT > 260) acc = 0;
-    accT = now;
-    acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    if(Math.abs(acc) > 50){
-      go(cur + (acc > 0 ? 1 : -1));
-      acc = 0;
+    var now=Date.now();
+    if(now-accT>240) acc=0;
+    accT=now;
+    acc+=(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX);
+    if(Math.abs(acc)>46){
+      navigate(cur+(acc>0?1:-1));
+      acc=0;
     }
-  }, {passive:false});
+  },{passive:false});
 
-  // ── keyboard
-  window.addEventListener('keydown', function(e){
-    var k = e.key;
-    if(['ArrowDown','ArrowRight','PageDown',' '].indexOf(k) > -1){ e.preventDefault(); go(cur + 1); }
-    else if(['ArrowUp','ArrowLeft','PageUp'].indexOf(k) > -1){ e.preventDefault(); go(cur - 1); }
-    else if(k === 'Home'){ e.preventDefault(); go(0); }
-    else if(k === 'End'){ e.preventDefault(); go(N - 1); }
+  /* ── keyboard ── */
+  window.addEventListener('keydown',function(e){
+    if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey) return;
+    var t=e.target, tag=t&&t.tagName?t.tagName.toUpperCase():'';
+    if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return;
+    var k=e.key;
+    if(k==='ArrowDown'||k==='ArrowRight'||k==='PageDown'||k===' '){ e.preventDefault(); navigate(cur+1); }
+    else if(k==='ArrowUp'||k==='ArrowLeft'||k==='PageUp'){ e.preventDefault(); navigate(cur-1); }
+    else if(k==='Home'){ e.preventDefault(); navigate(0); }
+    else if(k==='End'){ e.preventDefault(); navigate(N-1); }
   });
 
-  // ── touch (vertical & horizontal swipe)
-  var tx = null, ty = null;
-  window.addEventListener('touchstart', function(e){
-    if(!e.touches || !e.touches.length) return;
-    tx = e.touches[0].clientX;
-    ty = e.touches[0].clientY;
-  }, {passive:true});
-  window.addEventListener('touchend', function(e){
-    if(ty === null || !e.changedTouches || !e.changedTouches.length) return;
-    var dx = tx - e.changedTouches[0].clientX;
-    var dy = ty - e.changedTouches[0].clientY;
-    var d = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
-    if(Math.abs(d) > 42){ go(cur + (d > 0 ? 1 : -1)); }
-    tx = null; ty = null;
-  }, {passive:true});
+  /* ── touch swipe (deck mode only, so pinch-zoom stays available) ── */
+  var tx=null, ty=null;
+  window.addEventListener('touchstart',function(e){
+    if(mode()!=='deck'||!e.touches||!e.touches.length) return;
+    tx=e.touches[0].clientX; ty=e.touches[0].clientY;
+  },{passive:true});
+  window.addEventListener('touchend',function(e){
+    if(mode()!=='deck'||ty===null||!e.changedTouches||!e.changedTouches.length) return;
+    var dx=tx-e.changedTouches[0].clientX;
+    var dy=ty-e.changedTouches[0].clientY;
+    var d=Math.abs(dy)>=Math.abs(dx)?dy:dx;
+    if(Math.abs(d)>42) navigate(cur+(d>0?1:-1));
+    tx=null; ty=null;
+  },{passive:true});
 
-  // ── mode toggle
-  var ctrl = document.getElementById('ctrl');
-  Array.prototype.forEach.call(ctrl.children, function(b){
-    b.classList.toggle('on', b.dataset.mode === mode);
-    b.addEventListener('click', function(){
-      mode = b.dataset.mode;
-      storeSet('pxp-mode', mode);
-      Array.prototype.forEach.call(ctrl.children, function(x){ x.classList.toggle('on', x === b); });
-      if(mode === 'scroll') go(cur, true);
-      else hint.classList.add('gone');
+  /* keep keyboard focus inside the iframe */
+  window.addEventListener('pointerdown',function(){ try{ window.focus(); }catch(e){} },{passive:true});
+
+  btnPrev.addEventListener('click',function(){ navigate(cur-1); });
+  btnNext.addEventListener('click',function(){ navigate(cur+1); });
+
+  Array.prototype.forEach.call(ctrl.children,function(b){
+    b.addEventListener('click',function(){
+      userMode=(b.dataset.mode==='read')?'read':'deck';
+      storeSet('pxp-mode',userMode);
+      apply();
+      setIndex(cur,true);
+      if(mode()!=='deck') scrollToSlide(cur,false);
     });
   });
 
-  // ── init position (fresh visitors always start at Cover 01)
-  var last = parseInt(storeGet('pxp-slide', '0'), 10);
-  go(isNaN(last) ? 0 : last, true);
-  setTimeout(function(){ if(cur === 0) hint.classList.remove('gone'); }, 400);
+  /* ── deep links: #s4 opens page 4 ── */
+  var start=0, m0=location.hash.match(/^#s(\d+)$/);
+  if(m0){ start=parseInt(m0[1],10)-1; }
+  else{ start=parseInt(storeGet('pxp-slide','0'),10); }
+  if(isNaN(start)) start=0;
+
+  apply();
+  lastMode=mode();
+  setIndex(start,true);
+
+  function settle(){
+    if(mode()==='deck') layoutDeck();
+    else if(mode()==='read') layoutRead();
+    setIndex(cur,true);
+    if(mode()!=='deck') scrollToSlide(cur,false);
+    if(cur===0&&hint) hint.classList.remove('gone');
+  }
+  if(document.fonts&&document.fonts.ready){ document.fonts.ready.then(function(){ setTimeout(settle,60); }); }
+  window.addEventListener('load',function(){ setTimeout(settle,0); });
+
+  window.addEventListener('hashchange',function(){
+    var m=location.hash.match(/^#s(\d+)$/);
+    if(m) navigate(parseInt(m[1],10)-1);
+  });
+
+  var rzT=0, lastMode=null;
+  function onResize(){
+    clearTimeout(rzT);
+    rzT=setTimeout(function(){
+      var m=mode();
+      if(m!==lastMode){ lastMode=m; apply(); }   /* breakpoint crossed: re-apply layout */
+      if(m==='deck'){ layoutDeck(); }
+      else if(m==='read'){ layoutRead(); window.scrollTo(0,Math.round(cur*1080*readScale())); }
+      setIndex(cur,true);
+    },120);
+  }
+  window.addEventListener('resize',onResize);
+  window.addEventListener('orientationchange',onResize);
+  if(mqNarrow.addEventListener){ mqNarrow.addEventListener('change',function(){ onResize(); }); }
+  else if(mqNarrow.addListener){ mqNarrow.addListener(function(){ onResize(); }); }
 })();
+
 </script>
 </body>
 </html>
