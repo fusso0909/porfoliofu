@@ -1,0 +1,178 @@
+/* ══════════ 04 PORTFOLIO MINI DASHBOARD (tier 1) ══════════
+   Interaction is (:checked) + sibling selectors only — no script. The radio
+   inputs come first in the markup and every panel is a later sibling, which is
+   what lets `:checked ~` reach across the widget. */
+
+.pfmini{
+  position:relative;display:flex;flex-direction:column;gap:11px;
+  height:100%;min-height:0;font-family:var(--sans);
+}
+.pfmini > input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+
+/* ── header + stage segment ── */
+.pf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
+  padding-bottom:8px;border-bottom:1px solid var(--line-2);flex:0 0 auto}
+.pf-title b{display:block;font-size:17.5px;font-weight:500;color:var(--fg);letter-spacing:.01em}
+.pf-title span{display:block;margin-top:3px;font:500 11px/1.3 var(--mono);letter-spacing:.11em;
+  text-transform:uppercase;color:var(--fg-3)}
+.pf-stages{display:flex;border:1px solid var(--line-2);border-radius:2px;overflow:hidden;flex:0 0 auto}
+.pf-seg{padding:6px 12px;cursor:pointer;border-right:1px solid var(--line-2);
+  font:500 11.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3);
+  transition:background .2s,color .2s;white-space:nowrap}
+.pf-seg:last-child{border-right:0}
+.pf-seg:hover{color:var(--fg);background:rgba(226,195,131,.07)}
+
+#pfstage-base:checked    ~ .pf-head .pf-seg:nth-of-type(1),
+#pfstage-solver:checked  ~ .pf-head .pf-seg:nth-of-type(2),
+#pfstage-holdout:checked ~ .pf-head .pf-seg:nth-of-type(3){
+  background:var(--gold);color:#05080f;font-weight:600}
+
+/* ── KPI strip ── */
+.pf-kpis{flex:0 0 auto}
+.pf-kpi{display:none;grid-template-columns:repeat(4,minmax(0,1fr));
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pf-kpi > div{padding:8px 12px;border-right:1px solid var(--line)}
+.pf-kpi > div:last-child{border-right:0}
+.pf-kpi b{display:block;font:300 26px/1.05 var(--sans);color:var(--fg);font-variant-numeric:tabular-nums}
+.pf-kpi span{display:block;margin-top:3px;font:500 10.5px/1.2 var(--mono);letter-spacing:.13em;
+  text-transform:uppercase;color:var(--fg-3)}
+#pfstage-base:checked    ~ .pf-kpis .pf-kpi.is-base,
+#pfstage-solver:checked  ~ .pf-kpis .pf-kpi.is-solver,
+#pfstage-holdout:checked ~ .pf-kpis .pf-kpi.is-holdout{display:grid}
+/* the held-out leg is the only negative Sharpe; colour says so */
+#pfstage-holdout:checked ~ .pf-kpis .pf-kpi.is-holdout b{color:var(--coral)}
+
+/* ── cross-filter chips ── */
+.pf-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:24px;flex:0 0 auto}
+.pf-chip{padding:4px 10px;border:1px solid var(--line-2);border-radius:2px;cursor:pointer;
+  font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);
+  transition:background .18s,color .18s,border-color .18s}
+.pf-chip:hover{color:var(--fg);border-color:var(--gold)}
+#pftick-all:checked ~ .pf-filters .pf-f-all,
+#pftick-TSC:checked ~ .pf-filters .pf-f-TSC,
+#pftick-COM:checked ~ .pf-filters .pf-f-COM,
+#pftick-HAC:checked ~ .pf-filters .pf-f-HAC,
+#pftick-ICT:checked ~ .pf-filters .pf-f-ICT,
+#pftick-VFG:checked ~ .pf-filters .pf-f-VFG{
+  background:var(--gold);color:#05080f;border-color:var(--gold);font-weight:600}
+
+.pf-warn{display:none;margin-left:4px;padding:4px 9px;border:1px solid rgba(224,134,116,.5);
+  background:rgba(224,134,116,.10);font:500 11px/1.25 var(--mono);letter-spacing:.04em;
+  color:var(--coral)}
+.pf-warn b{color:var(--coral);font-weight:700}
+#pftick-HAC:checked ~ .pf-filters .pf-warn-HAC{display:inline-block}
+#pftick-ICT:checked ~ .pf-filters .pf-warn-ICT{display:inline-block}
+
+/* cross-filter dimming — the bar chart carries the per-stock argument */
+#pftick-TSC:checked ~ .pf-mainfig .pf-bar:not(.pf-b-TSC),
+#pftick-COM:checked ~ .pf-mainfig .pf-bar:not(.pf-b-COM),
+#pftick-HAC:checked ~ .pf-mainfig .pf-bar:not(.pf-b-HAC),
+#pftick-ICT:checked ~ .pf-mainfig .pf-bar:not(.pf-b-ICT),
+#pftick-VFG:checked ~ .pf-mainfig .pf-bar:not(.pf-b-VFG){opacity:.26}
+
+#pftick-TSC:checked ~ .pf-mainfig .pf-b-TSC .pf-r,
+#pftick-COM:checked ~ .pf-mainfig .pf-b-COM .pf-r,
+#pftick-HAC:checked ~ .pf-mainfig .pf-b-HAC .pf-r,
+#pftick-ICT:checked ~ .pf-mainfig .pf-b-ICT .pf-r,
+#pftick-VFG:checked ~ .pf-mainfig .pf-b-VFG .pf-r{fill:var(--coral)}
+#pftick-TSC:checked ~ .pf-mainfig .pf-b-TSC .pf-val-r,
+#pftick-COM:checked ~ .pf-mainfig .pf-b-COM .pf-val-r,
+#pftick-HAC:checked ~ .pf-mainfig .pf-b-HAC .pf-val-r,
+#pftick-ICT:checked ~ .pf-mainfig .pf-b-ICT .pf-val-r,
+#pftick-VFG:checked ~ .pf-mainfig .pf-b-VFG .pf-val-r{fill:var(--coral);font-weight:700}
+
+/* ── figures ── */
+.pf-mainfig{margin:0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.pf-weekfig{margin:0;flex:0 0 auto;display:flex;flex-direction:column}
+.pf-svg{width:100%;height:auto;display:block;overflow:visible}
+.pf-mainfig .pf-svg{flex:1 1 auto;min-height:0}
+
+.pf-cap{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex:0 0 auto}
+.pf-maintabs{display:flex;border:1px solid var(--line-2)}
+.pf-maintabs label{padding:4px 11px;cursor:pointer;border-right:1px solid var(--line-2);
+  font:500 11.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  color:var(--fg-3);transition:.18s;white-space:nowrap}
+.pf-maintabs label:last-child{border-right:0}
+.pf-maintabs label:hover{color:var(--fg)}
+.pf-cap-sub{font:500 10.5px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)}
+
+#pfmain-risk:checked   ~ .pf-mainfig .pf-maintabs label:nth-child(1),
+#pfmain-growth:checked ~ .pf-mainfig .pf-maintabs label:nth-child(2),
+#pfweek-cum:checked    ~ .pf-weekfig .pf-maintabs label:nth-child(1),
+#pfweek-bar:checked    ~ .pf-weekfig .pf-maintabs label:nth-child(2){
+  background:var(--gold);color:#05080f;font-weight:600}
+
+.pf-sub-growth{display:none}
+#pfmain-growth:checked ~ .pf-mainfig .pf-sub-risk{display:none}
+#pfmain-growth:checked ~ .pf-mainfig .pf-sub-growth{display:inline}
+
+/* main view swap */
+.pf-view-growth{display:none}
+#pfmain-growth:checked ~ .pf-mainfig .pf-view-risk{display:none}
+#pfmain-growth:checked ~ .pf-mainfig .pf-view-growth{display:block}
+
+/* weekly view swap */
+.pf-view-weeks{display:none;align-items:flex-end;gap:5px;height:78px;padding:0 2px}
+#pfweek-bar:checked ~ .pf-weekfig .pf-view-cum{display:none}
+#pfweek-bar:checked ~ .pf-weekfig .pf-view-weeks{display:flex}
+.pf-wb{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  height:100%;position:relative}
+.pf-wb i{display:block;width:100%;background:rgba(226,195,131,.62);height:var(--h);
+  transition:background .2s;min-height:1px}
+.pf-wb.neg i{background:rgba(224,134,116,.75)}
+.pf-wb:hover i{background:var(--gold)}
+.pf-wb em{position:absolute;top:-2px;font:600 9.5px/1 var(--mono);font-style:normal;color:var(--fg-2)}
+.pf-wb u{position:absolute;bottom:-16px;text-decoration:none;font:500 9.5px/1 var(--mono);color:var(--fg-3)}
+
+/* ── svg marks ── */
+.pf-grid line{stroke:rgba(160,190,235,.14);stroke-width:1}
+.pf-grid text{fill:var(--fg-3);font:500 11px var(--mono)}
+.pf-tick{fill:var(--fg-2);font:500 11.5px var(--mono);letter-spacing:.04em}
+.pf-val{font:600 12px var(--mono);font-variant-numeric:tabular-nums}
+.pf-val-w{fill:rgba(200,215,240,.85)}
+.pf-val-r{fill:var(--gold)}
+.pf-endlab{font:500 11.5px var(--mono);letter-spacing:.03em}
+.pf-endlab-pf{fill:var(--gold)}
+.pf-endlab-vn{fill:rgba(190,205,230,.8)}
+
+.pf-area{fill:rgba(226,195,131,.10)}
+.pf-pfline{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.pf-vnline{fill:none;stroke:rgba(160,190,235,.6);stroke-width:1.6;stroke-dasharray:5 4}
+
+.pf-bar .pf-w{fill:rgba(160,190,235,.42);transition:fill .2s}
+.pf-bar .pf-r{fill:var(--gold);transition:fill .2s}
+.pf-bar{transition:opacity .2s}
+
+.pf-wline{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linejoin:round}
+.pf-wdot circle{fill:var(--gold)}
+.pf-wdot text{fill:var(--fg-2);font:600 10px var(--mono)}
+.pf-wdot.peak circle{fill:#fff}
+.pf-wdot.dip circle{fill:var(--coral)}
+.pf-wdot.dip text{fill:var(--coral)}
+
+/* ── footer ── */
+.pf-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-top:8px;border-top:1px solid var(--line-2);flex:0 0 auto;
+  font:500 11px/1.35 var(--mono);letter-spacing:.04em;color:var(--fg-3)}
+.pf-legend{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto;
+  font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
+.pf-legend i{display:inline-block;width:9px;height:9px;margin-left:7px}
+.pf-legend i:first-child{margin-left:0}
+.lg-w{background:rgba(160,190,235,.55)}
+.lg-r{background:var(--gold)}
+.lg-pf{background:var(--gold)}
+.lg-vn{background:rgba(160,190,235,.7)}
+.pf-legend-growth{display:none}
+#pfmain-growth:checked ~ .pf-mainfig .pf-legend-risk{display:none}
+#pfmain-growth:checked ~ .pf-mainfig .pf-legend-growth{display:inline-flex}
+.pf-claim{flex:1 1 auto;color:var(--fg-3)}
+.pf-claim b{color:var(--coral);font-weight:700}
+.pf-open{flex:0 0 auto;padding:6px 12px;border:1px solid var(--gold);border-radius:2px;
+  font:600 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);
+  text-decoration:none;transition:background .2s,color .2s;white-space:nowrap}
+.pf-open:hover{background:var(--gold);color:#05080f}
+
+/* keyboard focus ring on the label that owns the focused radio */
+.pfmini > input:focus-visible ~ .pf-head label[for],
+.pfmini > input:focus-visible ~ .pf-filters label[for],
+.pfmini > input:focus-visible ~ figure label[for]{outline:1px solid var(--gold);outline-offset:2px}

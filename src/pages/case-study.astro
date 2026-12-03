@@ -1,0 +1,415 @@
+---
+/**
+ * Tier 2 of the portfolio dashboard: the case-study page behind
+ * "Full dashboard →" on slide 04.
+ *
+ * Everything here is a static read of the same figures the deck uses; there is
+ * no second source of truth. Charts are inline SVG, so the page stays a single
+ * request with no chart library and prints cleanly.
+ */
+import CaseLayout from '../layouts/CaseLayout.astro';
+import { withBase } from '../data/paths';
+import {
+  stocks, sessions, weeks, headline, STAGES, stage, riskHoldout, TICKERS,
+} from '../data/portfolio-dashboard';
+
+const fmtPct = (v: number, d = 2) => (v * 100).toFixed(d) + '%';
+const vnd = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 0 });
+
+/* ── KPI tiles: ten, matching the workbook dashboard ── */
+const s1 = stage.base;
+const kpis = [
+  { k: 'Initial capital', v: '1,000,000,000', u: 'VND', note: '20/03/2026' },
+  { k: 'Ending NAV', v: '1,016,446,906', u: 'VND', note: '21/05/2026' },
+  { k: 'Net P&L', v: '+16,446,906', u: 'VND', note: 'vs. initial capital' },
+  { k: 'Period return', v: '+1.64', u: '%', note: 'portfolio, full period' },
+  { k: 'Spread vs VN-Index', v: '−13.82', u: 'pts', note: 'hold-out end, base 100' },
+  { k: 'Volatility', v: '0.99', u: '% / day', note: 'portfolio σ' },
+  { k: 'Sharpe', v: '0.0452', u: '', note: 'Rf = 0' },
+  { k: 'Expected return', v: '0.045', u: '% / day', note: 'portfolio' },
+  { k: 'Best week', v: '+2.80', u: '%', note: 'week 4' },
+  { k: 'Worst week', v: '−3.22', u: '%', note: 'week 6' },
+];
+
+/* ── chart geometry ── */
+const gf = (() => {
+  // PR leaves a gutter for the end-of-line labels so they cannot overprint
+  // the series they annotate
+  const W = 960, H = 300, PL = 48, PR = 138, PT = 18, PB = 30;
+  const IW = W - PL - PR, IH = H - PT - PB;
+  const pf = sessions.map((s) => s.pf), vn = sessions.map((s) => s.vn);
+  const yMin = 95, yMax = 120;
+  const x = (i: number) => PL + (i / (sessions.length - 1)) * IW;
+  const y = (v: number) => PT + IH - ((v - yMin) / (yMax - yMin)) * IH;
+  const line = (a: number[]) => a.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${y(v).toFixed(2)}`).join(' ');
+  const dates = [0, 10, 21, 31, 41].map((i) => ({
+    x: x(i), t: `${sessions[i].d.slice(8, 10)}/${sessions[i].d.slice(5, 7)}`,
+  }));
+  return { W, H, PL, PR, PT, PB, IW, IH, x, y, line, dates, pf, vn, yMin, yMax };
+})();
+
+const sc = (() => {
+  const W = 460, H = 300, PL = 52, PR = 16, PT = 18, PB = 38;
+  const IW = W - PL - PR, IH = H - PT - PB;
+  // axes fitted to the actual extremes so the quadrants mean something
+  const xMax = 0.05, yMin = -0.003, yMax = 0.004;
+  const x = (v: number) => PL + (v / xMax) * IW;
+  const y = (v: number) => PT + IH - ((v - yMin) / (yMax - yMin)) * IH;
+  const meanSig = stocks.reduce((a, s) => a + s.sigma, 0) / stocks.length;
+  return { W, H, PL, PR, PT, PB, IW, IH, x, y, meanSig, zero: y(0), xMax, yMin, yMax };
+})();
+
+const bar = (() => {
+  const W = 460, H = 300, PL = 44, PR = 16, PT = 18, PB = 38;
+  const IW = W - PL - PR, IH = H - PT - PB;
+  const max = 60, band = IW / stocks.length;
+  const y = (p: number) => PT + IH - (p / max) * IH;
+  return { W, H, PL, PR, PT, PB, IW, IH, max, band, y };
+})();
+
+const wk = (() => {
+  const W = 460, H = 300, PL = 44, PR = 16, PT = 18, PB = 38;
+  const IW = W - PL - PR, IH = H - PT - PB;
+  const lo = -4, hi = 7;
+  const band = IW / weeks.length;
+  const y = (v: number) => PT + IH - ((v - lo) / (hi - lo)) * IH;
+  return { W, H, PL, PR, PT, PB, IW, IH, band, y, lo, hi };
+})();
+
+/* Stage-1 vs Stage-2 risk share, same panel size as the others so the grid
+   stays a clean 2×2 instead of stranding one chart on its own row. */
+const rk = (() => {
+  const W = 460, H = 300, PL = 44, PR = 16, PT = 18, PB = 38;
+  const IW = W - PL - PR, IH = H - PT - PB;
+  const max = 80, band = IW / TICKERS.length;
+  const y = (p: number) => PT + IH - (p / max) * IH;
+  return { W, H, PL, PR, PT, PB, IW, IH, max, band, y };
+})();
+
+/* reconciliation table rows: the numbers the deck quotes, with their source */
+const recon = [
+  ['Stage-1 base Sharpe', '0.0452', 'Danh mục tối ưu (5 CP)!B36', 'facts C.'],
+  ['Stage-1 Solver Sharpe', '0.1483', 'Danh mục tối ưu (5 CP)!B22', 'facts E.'],
+  ['Stage-1 Solver σ (daily)', '0.757 %', 'Danh mục tối ưu (5 CP)!B21', 'facts E.'],
+  ['HAC weight / risk', '15 % / 51.76 %', 'A44:F48 → F46', 'facts G.'],
+  ['3.45× multiple', '51.76 ÷ 15', 'computed', 'derived'],
+  ['Stage-2 Sharpe', '−0.2535', 'Danh mục tối ưu (5 CP)!B57', 'facts E.'],
+  ['Stage-2 σ (daily)', '1.712 %', 'Danh mục tối ưu (5 CP)!B56', 'facts E.'],
+  ['Hold-out loss', '−5.91 %', 'QUERY COMPARE!E59', 'facts B.'],
+  ['Spread vs VN-Index', '−13.82 pts', 'QUERY COMPARE!E59', 'facts B.'],
+];
+---
+
+<CaseLayout title="Portfolio case study — Pham Xuan Phu" description="Full dashboard: five charts, ten KPIs and the reconciliation table behind the 5-asset portfolio project.">
+  <main class="cs">
+    <header class="cs-head">
+      <a class="cs-back" href={withBase('') + '#s4'}>← back to the deck</a>
+      <p class="cs-eyebrow">Project 01 · Case study</p>
+      <h1>5-Asset Portfolio Optimization &amp; Risk Attribution Model</h1>
+      <p class="cs-lede">
+        A 29-sheet workbook tracking a 1.0B VND simulated fund against the VN-Index:
+        41 in-sample sessions, then 14 held out and never optimised on. The Solver
+        lifted the in-sample Sharpe from 0.0452 to 0.1483 — and the held-out leg still
+        lost 5.91%, which is the whole point.
+      </p>
+    </header>
+
+    <section class="cs-kpis" aria-label="Headline figures">
+      {kpis.map((k) => (
+        <div class="cs-kpi">
+          <span class="cs-k">{k.k}</span>
+          <b class="cs-v">{k.v}<em>{k.u}</em></b>
+          <span class="cs-n">{k.note}</span>
+        </div>
+      ))}
+    </section>
+
+    <section class="cs-grid">
+      <!-- 1. growth -->
+      <figure class="cs-fig cs-span2">
+        <figcaption><b>Portfolio vs VN-Index</b><span>rebased to 100 at 20/03/2026</span></figcaption>
+        <svg viewBox={`0 0 ${gf.W} ${gf.H}`} role="img" aria-label="Portfolio against the VN-Index, rebased to 100">
+          {[95, 100, 105, 110, 115, 120].map((v) => (
+            <g class="g">
+              <line x1={gf.PL} x2={gf.W - gf.PR} y1={gf.y(v)} y2={gf.y(v)} />
+              <text x={gf.PL - 10} y={gf.y(v) + 5} text-anchor="end">{v}</text>
+            </g>
+          ))}
+          <path class="ln-pf" d={gf.line(gf.pf)} />
+          <path class="ln-vn" d={gf.line(gf.vn)} />
+          {gf.dates.map((d) => <text class="ax" x={d.x} y={gf.H - 8} text-anchor="middle">{d.t}</text>)}
+          <text class="endlab pf" x={gf.x(41) + 8} y={gf.y(gf.pf[41]) + 4} text-anchor="start">portfolio 101.6</text>
+          <text class="endlab vn" x={gf.x(41) + 8} y={gf.y(gf.vn[41]) + 4} text-anchor="start">VN-Index 115.1</text>
+        </svg>
+        <p class="cs-legend">
+          <i class="sw ln"></i>Portfolio, base 100<i class="sw ln-dash"></i>VN-Index, base 100
+        </p>
+      </figure>
+
+      <!-- 2. scatter: expected return vs risk, with a labelled scale -->
+      <figure class="cs-fig">
+        <figcaption><b>E(R) vs risk</b><span>per stock, Stage 1</span></figcaption>
+        <svg viewBox={`0 0 ${sc.W} ${sc.H}`} role="img" aria-label="Expected return against risk per stock">
+          {[0, 0.02, 0.04].map((v) => (
+            <g class="g">
+              <line x1={sc.x(v)} x2={sc.x(v)} y1={sc.PT} y2={sc.PT + sc.IH} />
+              <text class="ax" x={sc.x(v)} y={sc.PT + sc.IH + 16} text-anchor="middle">
+                {(v * 100).toFixed(0)}%
+              </text>
+            </g>
+          ))}
+          {[-0.2, 0, 0.2, 0.4].map((v) => (
+            <g class="g">
+              <line x1={sc.PL} x2={sc.PL + sc.IW} y1={sc.y(v / 100)} y2={sc.y(v / 100)} />
+              <text class="ax" x={sc.PL - 8} y={sc.y(v / 100) + 4} text-anchor="end">
+                {v.toFixed(2)}%
+              </text>
+            </g>
+          ))}
+          <line class="quad" x1={sc.x(sc.meanSig)} x2={sc.x(sc.meanSig)} y1={sc.PT} y2={sc.PT + sc.IH} />
+          <line class="quad" x1={sc.PL} x2={sc.PL + sc.IW} y1={sc.zero} y2={sc.zero} />
+          {stocks.map((s) => (
+            <g class="pt">
+              <circle cx={sc.x(s.sigma)} cy={sc.y(s.er)} r="5.5" />
+              <text x={sc.x(s.sigma) + 9} y={sc.y(s.er) + 4}>{s.t}</text>
+              <text class="pv" x={sc.x(s.sigma) + 9} y={sc.y(s.er) + 16}>
+                {(s.er * 100).toFixed(2)}%
+              </text>
+            </g>
+          ))}
+        </svg>
+        <p class="cs-legend">
+          <i class="sw bw"></i>y: E(R) per day<i class="sw bw"></i>x: daily sigma
+        </p>
+      </figure>
+
+      <!-- 3. weight vs risk -->
+      <figure class="cs-fig">
+        <figcaption><b>Weight vs risk contribution</b><span>Stage 1 · 25/20/15/25/15 %</span></figcaption>
+        <svg viewBox={`0 0 ${bar.W} ${bar.H}`} role="img" aria-label="Capital weight against risk contribution">
+          {[0, 20, 40, 60].map((p) => (
+            <g class="g">
+              <line x1={bar.PL} x2={bar.W - bar.PR} y1={bar.y(p)} y2={bar.y(p)} />
+              <text x={bar.PL - 8} y={bar.y(p) + 4} text-anchor="end">{p}%</text>
+            </g>
+          ))}
+          {stocks.map((s, i) => {
+            const cx = bar.PL + bar.band * i + bar.band / 2;
+            return (
+              <g>
+                <rect class="bw" x={cx - 20} y={bar.y(s.weight * 100)} width="17" height={bar.PT + bar.IH - bar.y(s.weight * 100)} />
+                <rect class="br" x={cx + 3} y={bar.y(s.risk * 100)} width="17" height={bar.PT + bar.IH - bar.y(s.risk * 100)} />
+                <text class="v" x={cx + 11} y={bar.y(s.risk * 100) - 6} text-anchor="middle">{(s.risk * 100).toFixed(1)}</text>
+                <text class="ax" x={cx} y={bar.H - 8} text-anchor="middle">{s.t}</text>
+              </g>
+            );
+          })}
+        </svg>
+        <p class="cs-legend">
+          <i class="sw bw"></i>Capital weight<i class="sw br"></i>Risk contribution
+        </p>
+      </figure>
+
+      <!-- 4. weekly -->
+      <figure class="cs-fig cs-fig-tall">
+        <figcaption><b>Weekly return</b><span>week-over-week, %</span></figcaption>
+        <svg viewBox={`0 0 ${wk.W} ${wk.H}`} role="img" aria-label="Weekly portfolio return">
+          {[-4, -2, 0, 2, 4, 6].map((v) => (
+            <g class="g">
+              <line x1={wk.PL} x2={wk.W - wk.PR} y1={wk.y(v)} y2={wk.y(v)} />
+              <text x={wk.PL - 8} y={wk.y(v) + 4} text-anchor="end">{v}%</text>
+            </g>
+          ))}
+          {weeks.map((k, i) => {
+            const cx = wk.PL + wk.band * i + wk.band / 2;
+            const top = Math.min(wk.y(k.ret), wk.y(0));
+            const hgt = Math.abs(wk.y(k.ret) - wk.y(0));
+            return (
+              <g>
+                <rect class={k.ret < 0 ? 'bneg' : 'bpos'} x={cx - 14} y={top} width="28" height={Math.max(hgt, 1)} />
+                <text class="v" x={cx} y={k.ret < 0 ? wk.y(k.ret) + 14 : wk.y(k.ret) - 6} text-anchor="middle">
+                  {k.ret > 0 ? '+' : ''}{k.ret.toFixed(1)}
+                </text>
+                <text class="ax" x={cx} y={wk.H - 8} text-anchor="middle">{k.w}</text>
+              </g>
+            );
+          })}
+        </svg>
+      </figure>
+
+      <!-- 5. stage-2 risk: same panel size, so the grid closes as 2×2 -->
+      <figure class="cs-fig">
+        <figcaption><b>Risk share, before vs after</b><span>Stage 1 vs rebalanced</span></figcaption>
+        <svg viewBox={`0 0 ${rk.W} ${rk.H}`} role="img" aria-label="Risk contribution by stock, Stage 1 against Stage 2">
+          {[0, 20, 40, 60, 80].map((p) => (
+            <g class="g">
+              <line x1={rk.PL} x2={rk.W - rk.PR} y1={rk.y(p)} y2={rk.y(p)} />
+              <text x={rk.PL - 8} y={rk.y(p) + 4} text-anchor="end">{p}%</text>
+            </g>
+          ))}
+          {TICKERS.map((t, i) => {
+            const s = stocks.find((x) => x.t === t)!;
+            const cx = rk.PL + rk.band * i + rk.band / 2;
+            const h1 = rk.PT + rk.IH - rk.y(s.risk * 100);
+            const h2 = rk.PT + rk.IH - rk.y(riskHoldout[t] * 100);
+            return (
+              <g>
+                <rect class="bw" x={cx - 21} y={rk.y(s.risk * 100)} width="18" height={Math.max(h1, 0.5)} />
+                <rect class="br" x={cx + 3} y={rk.y(riskHoldout[t] * 100)} width="18" height={Math.max(h2, 0.5)} />
+                <text class="v" x={cx - 12} y={rk.y(s.risk * 100) - 6} text-anchor="middle">{(s.risk * 100).toFixed(0)}</text>
+                <text class="v" x={cx + 12} y={rk.y(riskHoldout[t] * 100) - 6} text-anchor="middle">{(riskHoldout[t] * 100).toFixed(0)}</text>
+                <text class="ax" x={cx} y={rk.H - 8} text-anchor="middle">{t}</text>
+              </g>
+            );
+          })}
+        </svg>
+        <p class="cs-legend">
+          <i class="sw bw"></i>Stage 1 risk share<i class="sw br"></i>Stage 2 risk share
+        </p>
+      </figure>
+    </section>
+
+    <section class="cs-stages" aria-label="Stage comparison">
+      <h2>The three measurements, side by side</h2>
+      <table>
+        <thead>
+          <tr><th>Stage</th><th>Window</th><th>n</th><th>Weights TSC/COM/HAC/ICT/VFG</th><th>E(R)/day</th><th>σ/day</th><th>Sharpe</th></tr>
+        </thead>
+        <tbody>
+          {STAGES.map((s) => (
+            <tr class={s.key === 'holdout' ? 'is-negative' : ''}>
+              <td><b>{s.label}</b><span>{s.long}</span></td>
+              <td>{s.window}</td>
+              <td>{s.n}</td>
+              <td>{TICKERS.map((t) => (s.weights[t] * 100).toFixed(0)).join(' / ')}</td>
+              <td>{fmtPct(s.er, 3)}</td>
+              <td>{fmtPct(s.sigma)}</td>
+              <td>{s.sharpe.toFixed(4)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="cs-note">
+        Sharpe 0.1483 belongs to the <b>Solver</b> row, inside the Stage-1 window.{' '}
+        <b>Hold-out</b> row is the only genuinely out-of-sample measurement and it is negative.
+        Presenting 0.1483 as "after optimisation" beside a −5.91% loss would compare two
+        different periods.
+      </p>
+    </section>
+
+    <section class="cs-recon" aria-label="Reconciliation">
+      <h2>Reconciliation — every quoted figure and its cell</h2>
+      <table>
+        <thead><tr><th>Figure</th><th>Value</th><th>Source cell</th><th>Evidence</th></tr></thead>
+        <tbody>
+          {recon.map((r) => <tr><td>{r[0]}</td><td class="num">{r[1]}</td><td class="mono">{r[2]}</td><td class="mono">{r[3]}</td></tr>)}
+        </tbody>
+      </table>
+      <p class="cs-note">
+        Risk contributions sum to exactly 1.0000 across the five stocks. The
+        workbook has no VaR, no Newey-West errors, no Monte Carlo and no efficient
+        frontier — "HAC" and "ICT" are tickers, not methods.
+      </p>
+    </section>
+
+    <footer class="cs-foot">
+      <a href={withBase('') + '#s4'}>← back to slide 04</a>
+      <span>Source: 5-Asset Portfolio Optimization &amp; Risk Attribution Model.xlsx · 29 sheets</span>
+    </footer>
+  </main>
+</CaseLayout>
+
+<style>
+  .cs{max-width:1180px;margin:0 auto;padding:56px 32px 80px;
+      font-family:var(--sans);color:var(--fg-2);background:var(--ink);min-height:100vh}
+  .cs-head{max-width:820px;margin-bottom:40px}
+  .cs-back{display:inline-block;margin-bottom:26px;font:500 12px/1 var(--mono);
+    letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);text-decoration:none;
+    border-bottom:1px solid var(--line-2);padding-bottom:4px}
+  .cs-back:hover{color:var(--gold);border-color:var(--gold)}
+  .cs-eyebrow{font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+  .cs-head h1{font:300 clamp(30px,4vw,46px)/1.12 var(--sans);letter-spacing:-.01em;color:var(--fg);margin:0 0 20px}
+  .cs-lede{font-size:18px;line-height:1.6;color:var(--fg-2);margin:0}
+
+  .cs-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    border-top:1px solid var(--line-2);border-left:1px solid var(--line);margin-bottom:52px}
+  .cs-kpi{padding:16px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+    min-width:0}
+  .cs-k{display:block;font:500 10.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+  /* the three VND figures are 10 digits: shrink the number, not the tile */
+  .cs-v{display:block;margin:8px 0 4px;font:300 clamp(17px,1.55vw,26px)/1.15 var(--sans);
+    color:var(--fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .cs-v em{font-style:normal;font-size:.46em;color:var(--fg-3);margin-left:5px;
+    letter-spacing:0;white-space:nowrap;display:inline-block}
+  .cs-n{font:500 10.5px/1.35 var(--mono);letter-spacing:.06em;color:var(--fg-3)}
+
+  .cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-bottom:56px}
+  .cs-span2{grid-column:1 / -1}
+  .cs-fig{margin:0;border:1px solid var(--line);padding:16px 16px 10px;background:rgba(18,34,74,.16)}
+  .cs-fig figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .cs-fig figcaption b{font:500 13px/1.2 var(--sans);color:var(--fg)}
+  .cs-fig figcaption span{font:500 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)}
+  .cs-fig svg{width:100%;height:auto;display:block}
+  .cs-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:10px 0 2px;
+    font:500 10.5px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--fg-3)}
+  .cs-legend .sw{display:inline-block;width:10px;height:10px;border-radius:1px;flex:0 0 10px}
+  .cs-legend .sw+*{margin-left:0}
+  .cs-legend i.bw{background:rgba(160,190,235,.5)}
+  .cs-legend i.br{background:var(--gold);margin-left:14px}
+  .cs-legend i.ln{background:var(--gold);margin-left:0}
+  .cs-legend i.ln-dash{background:repeating-linear-gradient(90deg,rgba(160,190,235,.75) 0 3px,transparent 3px 6px);margin-left:14px}
+  /* the weekly bars are short by nature: keep the panel from collapsing to a
+     strip beside the taller scatter it sits next to */
+  .cs-fig-tall{align-self:start}
+
+  /* svg marks — plain CSS inside the scoped style block */
+  .cs-fig :global(.g line){stroke:rgba(160,190,235,.15);stroke-width:1}
+  .cs-fig :global(.g text){fill:var(--fg-3);font:500 11px var(--mono)}
+  .cs-fig :global(.ax){fill:var(--fg-2);font:500 11.5px var(--mono)}
+  .cs-fig :global(.v){fill:var(--fg);font:600 11px var(--mono)}
+  .cs-fig :global(.axis){stroke:rgba(160,190,235,.35)}
+  .cs-fig :global(.quad){stroke:rgba(160,190,235,.35);stroke-dasharray:3 3}
+  .cs-fig :global(.ln-pf){fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linejoin:round}
+  .cs-fig :global(.ln-vn){fill:none;stroke:rgba(160,190,235,.65);stroke-width:1.6;stroke-dasharray:5 4}
+  .cs-fig :global(.endlab){font:500 11.5px var(--mono)}
+  .cs-fig :global(.endlab.pf){fill:var(--gold)}
+  .cs-fig :global(.endlab.vn){fill:rgba(190,205,230,.85)}
+  .cs-fig :global(.pt circle){fill:rgba(220,229,244,.78)}
+  .cs-fig :global(.pt text){fill:var(--fg-2);font:500 11px var(--mono)}
+  .cs-fig :global(.pt .pv){fill:var(--fg-3);font:500 9.5px var(--mono)}
+  .cs-fig :global(.axl){fill:var(--fg-3);font:500 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  .cs-fig :global(.bw){fill:rgba(160,190,235,.5)}
+  .cs-fig :global(.br){fill:var(--gold)}
+  .cs-fig :global(.bpos){fill:rgba(226,195,131,.7)}
+  .cs-fig :global(.bneg){fill:rgba(224,134,116,.8)}
+
+  .cs-stages h2,.cs-recon h2{font:300 24px/1.2 var(--sans);color:var(--fg);margin:0 0 16px}
+  .cs-stages{margin-bottom:52px}
+  .cs table{width:100%;border-collapse:collapse;font-size:14.5px}
+  .cs th{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);
+    font:500 10.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+  .cs td{padding:11px 12px;border-bottom:1px solid var(--line);color:var(--fg-2);vertical-align:top}
+  .cs td b{display:block;color:var(--fg);font-weight:500}
+  .cs td span{display:block;font-size:12px;color:var(--fg-3);margin-top:2px}
+  .cs td.num,.cs td.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .cs td.mono{font-size:12.5px;color:var(--fg-3)}
+  .cs tr.is-negative td{color:var(--coral)}
+  .cs tr.is-negative td b{color:var(--coral)}
+  .cs-note{margin:16px 0 0;padding:14px 16px;border-left:2px solid var(--gold);
+    background:rgba(226,195,131,.06);font-size:14.5px;line-height:1.6;color:var(--fg-2)}
+  .cs-note b{color:var(--fg);font-weight:600}
+
+  .cs-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line-2);
+    font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--fg-3)}
+  .cs-foot a{color:var(--fg-2);text-decoration:none;border-bottom:1px solid var(--line-2)}
+  .cs-foot a:hover{color:var(--gold);border-color:var(--gold)}
+
+  @media (max-width:900px){
+    .cs{padding:36px 18px 60px}
+    .cs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cs-grid{grid-template-columns:1fr}
+    .cs-span2{grid-column:auto}
+    .cs table{font-size:13px}
+  }
+</style>

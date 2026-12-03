@@ -1,0 +1,63 @@
+/* ══════════ CASE-STUDY PAGE — re-open the deck viewport ══════════
+   tokens.css locks html,body to 100% height with overflow:hidden for the
+   1920×1080 deck. A long-form page has to override that or it cannot scroll.
+   Kept in its own stylesheet so the deck's cascade order never changes. */
+
+html,
+body.case-body {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: auto;
+  overscroll-behavior: auto;
+  background: var(--ink);
+}
+
+body.case-body {
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* the deck's type scale is authored for a 1920px stage; the case page is a
+   reading surface, so headings come back down to document sizes */
+body.case-body h1,
+body.case-body h2,
+body.case-body h3 {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+@media print {
+  html,
+  body.case-body {
+    overflow: visible;
+    background: #fff;
+  }
+
+  /* a chart split across a page boundary is unreadable: keep each panel,
+     KPI tile and table row whole */
+  .cs-fig,
+  .cs-kpi,
+  .cs-note,
+  .cs-stages,
+  .cs-recon {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .cs-fig,
+  .cs-kpi {
+    border-color: #b9c2d0;
+  }
+
+  .cs-legend {
+    break-before: avoid;
+    page-break-before: avoid;
+  }
+}

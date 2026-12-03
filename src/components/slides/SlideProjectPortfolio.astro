@@ -1,8 +1,6 @@
 ---
-import { Image } from 'astro:assets';
 import { portfolioProject as p } from '../../data/projects';
-import dashPerformance from '../../assets/dashboards/portfolio-performance.png';
-import dashAttribution from '../../assets/dashboards/portfolio-attribution.png';
+import PortfolioMini from '../charts/PortfolioMini.astro';
 ---
 
 <section class="slide" id="s4" aria-label="Project 1">
@@ -22,35 +20,7 @@ import dashAttribution from '../../assets/dashboards/portfolio-attribution.png';
     </div>
 
     <div class="stack rv dash-stack" style="--d:2">
-      <figure class="dash">
-        <Image
-          class="dash-img"
-          src={dashPerformance}
-          alt="Portfolio performance report: NAV, P&L, period return, spread vs VNINDEX, volatility and Sharpe tiles, with portfolio versus VNINDEX rebased to 100, and expected return against risk per stock."
-          widths={[400, 820]}
-          sizes="(max-width:1100px) 90vw, 790px"
-          format="webp"
-          quality={92}
-        />
-        <figcaption>
-          NAV, P&amp;L and Sharpe report · 41 in-sample sessions · 20/03/2026 – 21/05/2026
-        </figcaption>
-      </figure>
-
-      <figure class="dash">
-        <Image
-          class="dash-img"
-          src={dashAttribution}
-          alt="Risk contribution by stock, capital allocation donut, and cumulative return by week."
-          widths={[400, 820]}
-          sizes="(max-width:1100px) 90vw, 790px"
-          format="webp"
-          quality={92}
-        />
-        <figcaption>
-          <Fragment set:html={p.attributionNote} />
-        </figcaption>
-      </figure>
+      <PortfolioMini />
     </div>
   </div>
 </section>

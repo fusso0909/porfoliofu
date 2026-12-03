@@ -1,0 +1,78 @@
+---
+/**
+ * Long-form page layout: same head/meta/SEO as DeckLayout, but a normal
+ * scrolling document with no deck chrome.
+ *
+ * DeckLayout is deliberately locked to one 1920×1080 viewport
+ * (`html,body{height:100%;overflow:hidden}` in tokens.css) and mounts the
+ * .chrome HUD, .deck stage and pager. A case-study page inside it cannot
+ * scroll and gets the slide overlays painted on top, so this layout reuses
+ * the same design tokens and fonts and re-opens the body.
+ */
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { ACTIVE } from '../data/i18n';
+import { withBase } from '../data/paths';
+
+import '../styles/case.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const site = Astro.site ?? new URL('https://porfoliofu.vercel.app');
+const canonical = new URL(Astro.url.pathname, site);
+const og = new URL(withBase('og-cover.png'), site);
+const t = ACTIVE;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  url: canonical.href,
+  author: {
+    '@type': 'Person',
+    name: 'Pham Xuan Phu',
+    email: 'mailto:phamxuanphu0909@gmail.com',
+    jobTitle: 'Finance & Banking graduate — cost accounting / FP&A',
+  },
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={og.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og.href} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="case-body" data-brand={t.brand.mark}>
+    <slot />
+  </body>
+</html>
