@@ -23,7 +23,7 @@ const kpis = [
   { k: 'Ending NAV', v: '1,016,446,906', u: 'VND', note: '21/05/2026' },
   { k: 'Net P&L', v: '+16,446,906', u: 'VND', note: 'vs. initial capital' },
   { k: 'Period return', v: '+1.64', u: '%', note: 'portfolio, full period' },
-  { k: 'Spread vs VN-Index', v: '−13.82', u: 'pts', note: 'hold-out end, base 100' },
+  { k: 'Spread vs VN-Index', v: '−13.82', u: 'pts', note: 'end of Stage 2, 10/06' },
   { k: 'Volatility', v: '0.99', u: '% / day', note: 'portfolio σ' },
   { k: 'Sharpe', v: '0.0452', u: '', note: 'Rf = 0' },
   { k: 'Expected return', v: '0.045', u: '% / day', note: 'portfolio' },
@@ -291,9 +291,11 @@ const recon = [
       </table>
       <p class="cs-note">
         Sharpe 0.1483 belongs to the <b>Solver</b> row, inside the Stage-1 window.{' '}
-        <b>Hold-out</b> row is the only genuinely out-of-sample measurement and it is negative.
-        Presenting 0.1483 as "after optimisation" beside a −5.91% loss would compare two
-        different periods.
+        The <b>Hold-out</b> row carries the <em>same weights</em> — the Solver's
+        0/9/9/69/13 — run over the next 14 sessions and never optimised on. So the
+        two rows are one portfolio measured twice: 0.1483 in-sample, −0.2535 out.
+        Quoting the first without the second would be the whole failure mode this
+        project is about.
       </p>
     </section>
 

@@ -70,7 +70,10 @@ export const STAGES: StageStat[] = [
     long: 'Same window, weights optimised',
     window: '20/03 – 21/05/2026',
     n: 41,
-    weights: { TSC: 0.25, COM: 0.2, HAC: 0.15, ICT: 0.25, VFG: 0.15 },
+    // facts B: the Solver's output weights are `Danh mục tối ưu (5 CP)!B19:F19`
+    // = 0/9/9/69/13, the SAME set Stage 2 is then run on. They are NOT the
+    // 25/20/15/25/15 the fund actually held during Stage 1.
+    weights: { TSC: 0, COM: 0.09, HAC: 0.09, ICT: 0.69, VFG: 0.13 },
     er: 0.001122879594570612,
     sigma: 0.007569500238655603,
     sharpe: 0.14834263282486446,
@@ -215,6 +218,16 @@ if (!near(sum(stocks.map((s) => s.weight)), 1)) throw new Error('Stage-1 weights
 if (!near(sum(stocks.map((s) => s.risk)), 1, 1e-9)) throw new Error('risk contributions must sum to 1');
 if (!near(sum(TICKERS.map((t) => stage.holdout.weights[t])), 1, 1e-9))
   throw new Error('hold-out weights must sum to 1');
+// The Solver's output IS the weight set Stage 2 is run on — same vector, other
+// window. If these ever diverge, one of them was transcribed wrong.
+if (!near(sum(TICKERS.map((t) => stage.solver.weights[t])), 1, 1e-9))
+  throw new Error('solver weights must sum to 1');
+for (const t of TICKERS) {
+  if (!near(stage.solver.weights[t], stage.holdout.weights[t]))
+    throw new Error(`solver and hold-out weights differ for ${t}`);
+  if (near(stage.solver.weights[t], stage.base.weights[t]))
+    throw new Error(`solver weights equal the base weights for ${t} — the optimiser did nothing`);
+}
 if (!near(sum(TICKERS.map((t) => riskHoldout[t])), 1, 1e-9))
   throw new Error('hold-out risk contributions must sum to 1');
 if (!near(headline.hacRatio, 3.4507, 1e-3)) throw new Error('HAC risk multiple must be 3.45x');
