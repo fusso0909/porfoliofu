@@ -14,5 +14,7 @@
   }
   .slide:last-child{break-after:avoid;page-break-after:avoid}
   .slide .rv{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+  .slide .bar-f{animation:none!important;transform:none!important}
+  .bar-row .bar-h{display:none!important}
 }
 

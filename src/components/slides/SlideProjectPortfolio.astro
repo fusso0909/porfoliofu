@@ -1,5 +1,8 @@
 ---
+import { Image } from 'astro:assets';
 import { portfolioProject as p } from '../../data/projects';
+import dashPerformance from '../../assets/dashboards/portfolio-performance.png';
+import dashAttribution from '../../assets/dashboards/portfolio-attribution.png';
 ---
 
 <section class="slide" id="s4" aria-label="Project 1">
@@ -18,52 +21,36 @@ import { portfolioProject as p } from '../../data/projects';
       </div>
     </div>
 
-    <div class="stack rv" style="--d:2;gap:28px;justify-content:space-between;height:100%">
-      <div class="kpi">
-        {p.kpi.map((k) => (
-          <div>
-            <div class="v num">
-              {k.value}
-              {'arrow' in k && k.arrow ? <em>{k.arrow}</em> : null}
-              {'value2' in k && k.value2 ? k.value2 : null}
-              {'suffix' in k && k.suffix ? (
-                <span style="font-size:.5em;color:var(--fg-3);letter-spacing:0"> {k.suffix}</span>
-              ) : null}
-            </div>
-            <div class="l">
-              {k.label}
-              {'note' in k && k.note ? <> <b>{k.note}</b></> : null}
-            </div>
-          </div>
-        ))}
-      </div>
+    <div class="stack rv dash-stack" style="--d:2">
+      <figure class="dash">
+        <Image
+          class="dash-img"
+          src={dashPerformance}
+          alt="Portfolio performance report: NAV, P&L, period return, spread vs VNINDEX, volatility and Sharpe tiles, with portfolio versus VNINDEX rebased to 100, and expected return against risk per stock."
+          widths={[400, 760]}
+          sizes="(max-width:1100px) 90vw, 760px"
+          format="webp"
+          quality={92}
+        />
+        <figcaption>
+          NAV, P&amp;L and Sharpe report · 41 in-sample sessions · 20/03/2026 – 21/05/2026
+        </figcaption>
+      </figure>
 
-      <div class="attr">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
-          <div class="tiny" style="color:var(--fg)">Capital weight vs. risk contribution</div>
-          <div class="tiny">stage 1</div>
-        </div>
-        {p.attribution.map((row) => (
-          <div class="attr-row">
-            <div class="tk">{row.ticker}</div>
-            <div class="attr-bars">
-              <div>
-                <span class="cap">Weight</span>
-                <span class="track w"><i style={`--w:${row.weight}`}></i></span>
-                <span class="val">{row.weightLabel}</span>
-              </div>
-              <div>
-                <span class="cap">Risk</span>
-                <span class="track r"><i style={`--w:${row.risk}`}></i></span>
-                <span class="val">{row.riskLabel}</span>
-              </div>
-            </div>
-          </div>
-        ))}
-        <div class="tiny" style="text-transform:none;letter-spacing:.01em;font-family:var(--sans);font-size:15px;line-height:1.45;color:var(--fg-3)">
+      <figure class="dash">
+        <Image
+          class="dash-img"
+          src={dashAttribution}
+          alt="Risk contribution by stock, capital allocation donut, and cumulative return by week."
+          widths={[400, 760]}
+          sizes="(max-width:1100px) 90vw, 760px"
+          format="webp"
+          quality={92}
+        />
+        <figcaption>
           <Fragment set:html={p.attributionNote} />
-        </div>
-      </div>
+        </figcaption>
+      </figure>
     </div>
   </div>
 </section>

@@ -221,6 +221,26 @@ body::after{
 .proj-index b{font:300 64px/1.05 var(--sans);letter-spacing:0;color:var(--fg-3)}
 .proj-index span{font:500 15px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--fg-3)}
 
+/* ══════════ 04 DASHBOARD FIGURES ══════════ */
+.dash-stack{display:grid;grid-template-rows:1.62fr 1fr;gap:18px;height:100%;justify-content:stretch}
+.dash{
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  border:1px solid var(--line);background:rgba(18,34,74,.22);
+  transition:border-color .3s ease,transform .4s cubic-bezier(.16,.76,.28,1);
+}
+.dash:hover{border-color:rgba(226,195,131,.55);transform:translateY(-2px)}
+.dash-img{
+  display:block;width:100%;flex:1 1 auto;min-height:0;height:0;
+  object-fit:contain;object-position:center;background:#fff;
+  transition:filter .35s ease;
+}
+.dash:hover .dash-img{filter:brightness(1.02) contrast(1.02)}
+.dash figcaption{
+  flex:0 0 auto;padding:9px 12px;border-top:1px solid var(--line);
+  font:500 13.8px/1.45 var(--mono);letter-spacing:.04em;color:var(--fg-3);
+}
+.dash figcaption b{color:var(--gold);font-weight:500}
+
 .checks{display:grid;gap:8px;margin-top:2px}
 .checks div{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:baseline;font-size:20px;color:var(--fg-2);border-bottom:1px solid rgba(160,190,235,.14);padding-bottom:7px}
 .checks div:last-child{border-bottom:0}
@@ -297,6 +317,72 @@ body::after{
 .learn div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:baseline;font-size:19px;line-height:1.4;color:var(--fg-2)}
 .learn em{font-style:normal;font:500 14.2px/1.1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(226,195,131,.45);padding:4px 6px;white-space:nowrap}
 .learn b{color:var(--fg);font-weight:500}
+/* ══════════ BAR MARKS (slides 05, 06) ══════════ */
+.barlist{display:grid;gap:0}
+.barlist.wide{--bar-h:6px;--bar-pad:11px 0}
+.barlist.dense{--bar-h:5px;--bar-pad:9px 0}
+.bar-row{
+  position:relative;display:grid;align-items:center;
+  grid-template-columns:minmax(0,1.75fr) minmax(0,1fr) 54px;gap:12px;
+  padding:var(--bar-pad);border-bottom:1px solid rgba(160,190,235,.12);
+  transition:background .25s ease,border-color .25s ease,opacity .25s ease;
+}
+.bar-row .bar-n{font-size:17.8px;line-height:1.35;color:var(--fg-2);text-wrap:pretty;transition:color .25s ease}
+.bar-row .bar-t{height:var(--bar-h);background:rgba(160,190,235,.14);position:relative;overflow:hidden}
+.bar-row .bar-f{
+  position:absolute;inset:0 auto 0 0;display:block;width:calc(var(--w,0) * 100%);
+  background:rgba(220,229,244,.52);transform-origin:left center;
+  transition:background .25s ease,box-shadow .25s ease;
+}
+.bar-row .bar-p{
+  font:500 14.4px/1.1 var(--mono);color:var(--fg-2);text-align:right;
+  font-variant-numeric:tabular-nums;transition:color .25s ease;
+}
+.bar-row.hot .bar-n{color:var(--fg)}
+.bar-row.hot .bar-p{color:var(--gold)}
+.bar-row.hot .bar-f{background:var(--gold)}
+
+/* the row under the cursor wins; its siblings recede */
+.barlist:hover .bar-row:not(:hover){opacity:.44}
+.barlist .bar-row:hover,.barlist .bar-row:focus-visible{
+  background:linear-gradient(90deg,rgba(226,195,131,.10),transparent 62%);
+  border-bottom-color:rgba(226,195,131,.42);outline:none;
+}
+.barlist .bar-row:hover .bar-n,.barlist .bar-row:focus-visible .bar-n{color:var(--fg)}
+.barlist .bar-row:hover .bar-p,.barlist .bar-row:focus-visible .bar-p{color:var(--gold)}
+.barlist .bar-row:hover .bar-f,.barlist .bar-row:focus-visible .bar-f{
+  background:var(--gold);box-shadow:0 0 14px rgba(226,195,131,.5);
+}
+.barlist .bar-row:hover::after,.barlist .bar-row:focus-visible::after{
+  content:"";position:absolute;left:-2px;top:6px;bottom:6px;width:2px;background:var(--gold);
+}
+
+/* hover hint, anchored above the value cell */
+.bar-row .bar-h{
+  position:absolute;right:60px;bottom:calc(100% - 3px);
+  font:500 12.6px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--fg);background:rgba(5,8,15,.97);border:1px solid var(--line-2);
+  padding:5px 8px;white-space:nowrap;pointer-events:none;z-index:3;
+  opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s ease;
+}
+.bar-row:first-child .bar-h{bottom:auto;top:calc(100% - 3px)}
+.bar-row:hover .bar-h,.bar-row:focus-visible .bar-h{opacity:1;transform:none}
+
+/* entrance sweep — width stays CSS-driven, so the final state is always correct */
+.slide.active .bar-f{animation:bar-grow .85s cubic-bezier(.16,.76,.28,1) backwards;
+  animation-delay:calc(var(--i,0) * 40ms + 180ms)}
+@keyframes bar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ══════════ SCORE TICKS (slide 05) ══════════ */
+.score{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.ticks{display:inline-flex;gap:3px;align-items:center;vertical-align:.06em}
+.ticks i{display:block;width:11px;height:4px;background:rgba(160,190,235,.22);transition:background .25s ease,box-shadow .25s ease}
+.ticks i.on{background:var(--gold)}
+.score .ticks-n{font:500 15px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--fg-2);transition:color .25s ease}
+.tests>div:hover .ticks i.on,.tests>div:focus-within .ticks i.on{
+  box-shadow:0 0 9px rgba(226,195,131,.65);
+}
+.tests>div:hover .score .ticks-n,.tests>div:focus-within .score .ticks-n{color:var(--gold)}
 
 /* ══════════ 07 SKILLS ══════════ */
 .skills-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:70px;height:100%;align-content:center;align-items:stretch}
@@ -500,6 +586,11 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
   .proj .stack{display:flex;height:auto!important;justify-content:flex-start!important;gap:16px!important}
   .proj-index b{font-size:38px}
   .proj-index span{font-size:10.5px;letter-spacing:.12em}
+  .dash-stack{display:flex;flex-direction:column;height:auto;gap:14px;margin-top:14px}
+  .dash{max-height:none}
+  .dash-img{height:auto;flex:0 0 auto}
+  .dash figcaption{font-size:11px;line-height:1.5;padding:8px 10px}
+  .barlist.wide{--bar-h:5px;--bar-pad:9px 0}
   .chips{gap:5px;margin-top:8px;margin-bottom:0!important}
   .chip{font-size:10.5px;padding:5px 7px;letter-spacing:.08em}
   .kpi{margin-top:8px}
