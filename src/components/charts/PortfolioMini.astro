@@ -18,18 +18,19 @@ import { withBase } from '../../data/paths';
 const fmtPct = (v: number, d = 2) => (v * 100).toFixed(d) + '%';
 const fmtSharpe = (v: number) => v.toFixed(4);
 
-/* ── Chart A: weight vs risk. 900×300 viewBox.
-   Bars are wider and labels bigger than a four-chart grid allows, because this
-   is the one chart in tier 1 that has to be readable at slide scale. */
-const AW = 900, AH = 300, APL = 46, APR = 16, APT = 22, APB = 40;
+/* ── Chart A: weight vs risk.
+   The viewBox is deliberately narrow (620 units for a ~1000px panel): SVG text
+   scales with the box, so a 900-wide box rendered 15px type at ~11px on screen.
+   At 620 the type lands at the size it is written. */
+const AW = 620, AH = 430, APL = 46, APR = 14, APT = 34, APB = 42;
 const AIW = AW - APL - APR, AIH = AH - APT - APB;
 const pctMax = 60;
 const bandW = AIW / stocks.length;
 const ay = (pct: number) => APT + AIH - (pct / pctMax) * AIH;
 const gridPct = [0, 15, 30, 45, 60];
 
-/* ── Chart B: NAV / VN-Index growth, same 900×300 box so the tab swap keeps
-   the panel height stable. */
+/* ── Chart B: NAV / VN-Index growth, same box so the tab swap keeps the
+   panel height stable. */
 const pf = sessions.map((s) => s.pf);
 const vn = sessions.map((s) => s.vn);
 const yMin = 95, yMax = 120;
@@ -134,12 +135,15 @@ const wline = weeks.map((k, i) => `${i ? 'L' : 'M'}${wcx(i).toFixed(1)} ${wy(k.c
       {stocks.map((s, i) => {
         const cx = APL + bandW * i + bandW / 2;
         const wpct = s.weight * 100, rpct = s.risk * 100;
+        // Labels sit clear of the 15% gridline band: a fixed 10-unit offset put
+        // the "25" and "20" labels right on the 30% and 15% rules.
+        const off = 18;
         return (
           <g class={`pf-bar pf-b-${s.t}`}>
-            <rect class="pf-w" x={cx - 34} y={ay(wpct)} width="30" height={APT + AIH - ay(wpct)} />
-            <rect class="pf-r" x={cx + 4} y={ay(rpct)} width="30" height={APT + AIH - ay(rpct)} />
-            <text class="pf-val pf-val-w" x={cx - 19} y={ay(wpct) - 8} text-anchor="middle">{wpct.toFixed(0)}</text>
-            <text class="pf-val pf-val-r" x={cx + 19} y={ay(rpct) - 8} text-anchor="middle">{rpct.toFixed(1)}</text>
+            <rect class="pf-w" x={cx - 52} y={ay(wpct)} width="46" height={APT + AIH - ay(wpct)} />
+            <rect class="pf-r" x={cx + 6} y={ay(rpct)} width="46" height={APT + AIH - ay(rpct)} />
+            <text class="pf-val pf-val-w" x={cx - 29} y={ay(wpct) - off} text-anchor="middle">{wpct.toFixed(0)}%</text>
+            <text class="pf-val pf-val-r" x={cx + 29} y={ay(rpct) - off} text-anchor="middle">{rpct.toFixed(1)}%</text>
             <text class="pf-tick" x={cx} y={AH - 12} text-anchor="middle">{s.t}</text>
           </g>
         );
