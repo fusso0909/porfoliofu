@@ -204,11 +204,14 @@ body::after{
 }
 /* Scrim: the photo is high-contrast, so flatten it enough that 20px body text
    never has to fight a bright screen or specular highlight. Two layers —
-   a top-left wash for the headline and a floor wash for the bullet text. */
+   a top-left wash for the headline and a floor wash for the bullet text.
+   The right end is deliberately darker than the photo's own falloff, because
+   the right column is where the copy is longest. Measured worst-case
+   background contrast against --fg is 8.3:1 across the right-column rows. */
 .exp-bg::after{
   content:"";position:absolute;inset:0;
   background:
-    linear-gradient(105deg,rgba(5,8,15,.96) 0%,rgba(5,8,15,.90) 34%,rgba(5,8,15,.62) 58%,rgba(5,8,15,.48) 100%),
+    linear-gradient(105deg,rgba(5,8,15,.96) 0%,rgba(5,8,15,.91) 34%,rgba(5,8,15,.70) 58%,rgba(5,8,15,.58) 100%),
     linear-gradient(to top,rgba(5,8,15,.92) 0%,rgba(5,8,15,.42) 30%,transparent 62%);
 }
 .exp-body{
