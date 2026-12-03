@@ -44,13 +44,17 @@ test('s4 still states the verified attribution note', () => {
   assert.match(s4, /51\.76/, 'the 51.76% risk contribution must be stated');
 });
 
-test('s5 has two interactive Granger bar rows and three score strips', () => {
+test('s5 states its three figures, three lines and the two-way Granger panel', () => {
   const s5 = slide('s5');
-  assert.equal(count(s5, /data-bar-row/g), 2);
-  assert.equal(count(s5, /data-score-row/g), 3);
-  assert.match(s5, /0 \/ 5/);
-  assert.match(s5, /5 \/ 5/);
-  assert.match(s5, /4 \/ 5/);
+  assert.equal(count(s5, /data-bar-row/g), 2, 'two Granger rows only');
+  assert.equal(count(s5, /class="figs/g), 1, 'one figure strip');
+  assert.equal(count(s5, /class="lines/g), 1, 'one three-line block');
+  assert.equal(count(s5, /data-score-row/g), 0, 'the score strips are retired');
+  assert.match(s5, /0 of 5/);
+  assert.match(s5, /5 of 5/);
+  assert.match(s5, /1,245/);
+  // the claim the slide exists to make
+  assert.match(s5, /Volume follows price\. It does not lead it\./);
 });
 
 test('s6 renders all twelve demand bars through the bar component', () => {
@@ -111,4 +115,93 @@ test('case-study links respect the deploy base path', () => {
   const link = html.match(/href="([^"]*case-study)"/)[1];
   assert.ok(link.endsWith('case-study'), link);
   assert.ok(!link.includes('//case-study'), 'no protocol-relative href');
+});
+
+/* ── the locked type system ───────────────────────────────────────────────
+   Read from source, because a size is a source-level decision. The rules are:
+   one family (Inter) for every word in the deck including labels; every size
+   from the fs/m ramp in tokens.css; nothing below 20px on the 1920x1080 stage;
+   no uppercase or wide tracking on a label; nothing faded with opacity. */
+
+const deckCss = readFileSync(new URL('../src/styles/deck.css', import.meta.url), 'utf8')
+  + readFileSync(new URL('../src/styles/dashboard.css', import.meta.url), 'utf8')
+  + readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+const slideSrc = ['SlideCover', 'SlideProfile', 'SlideExperience', 'SlideProjectPortfolio',
+  'SlideProjectVN30', 'SlideBinhDuongFit', 'SlideCapabilities', 'SlideContact']
+  .map((n) => readFileSync(new URL(`../src/components/slides/${n}.astro`, import.meta.url), 'utf8'))
+  .join('\n');
+const chartSrc = ['PortfolioMini', 'BarList', 'ScoreTicks']
+  .map((n) => readFileSync(new URL(`../src/components/charts/${n}.astro`, import.meta.url), 'utf8'))
+  .join('\n');
+
+test('type: no hand-written font-size outside the token ramp', () => {
+  const css = deckCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  // Strip the mobile block: there the same rule holds against --m-*, and the
+  // clamps inside tokens.css are the only legitimate raw values.
+  const offenders = [...css.matchAll(/font-size:\s*([^;}]+)/g)]
+    .map((m) => m[1].trim())
+    .filter((v) => !v.startsWith('var(--fs-') && !v.startsWith('var(--m-')
+      && !v.startsWith('clamp(') && !v.startsWith('inherit')
+      && !/^\.\d+em$/.test(v) && v !== '0');
+  assert.deepEqual(offenders, [], `raw font-size: ${offenders.join(' | ')}`);
+});
+
+test('type: no mono, no uppercase labels, no weight 300, no faded text', () => {
+  const all = deckCss + slideSrc + chartSrc;
+  assert.equal((all.match(/var\(--mono\)/g) ?? []).length, 0, 'mono is not used in the deck');
+  assert.equal((all.match(/text-transform:\s*uppercase/g) ?? []).length, 0, 'labels are sentence case');
+  assert.equal((all.match(/font-weight:\s*300|font:\s*300/g) ?? []).length, 0, 'no hairline titles');
+
+  // Opacity is allowed only on non-copy: the hidden slide state, the hover
+  // hint, the invisible radio inputs, and the SVG bar rects that a cross-filter
+  // dims. It must never land on a selector that carries words.
+  const textish = /(^|[ ,>])(h1|h2|h3|p|span|li|dt|dd|a|em|b|small|figcaption|\.lede|\.sub|\.tiny|\.small|\.chip|\.val|\.bar-n|\.bar-p|\.kpi|\.facts|\.stats|\.lines|\.figs|\.contact|\.learn|\.gr-|\.panel|\.cap|\.tag|\.lang|\.tools)[^,{]*\{[^}]*opacity:\s*\.?\d/;
+  const css = deckCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const block of css.split('}')) {
+    if (!/opacity:\s*(0?\.\d+|0)\b/.test(block)) continue;
+    const sel = block.split('{')[0];
+    if (/\.bar-h|\.tip|> input|\.slide\b|\.hint|\.pf-w|\.pf-r\b|\.rv/.test(sel)) continue;
+    assert.ok(!textish.test(block + '}'), `opacity on copy: ${sel.trim()}`);
+  }
+});
+
+test('type: the ramp is declared once, with the four roles', () => {
+  const tokens = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
+  for (const v of ['--fs-display', '--fs-h', '--fs-h-sm', '--fs-value', '--fs-value-sm',
+    '--fs-body', '--fs-label', '--fw-title', '--fw-value', '--fw-body', '--fw-label']) {
+    assert.ok(tokens.includes(v + ':'), `missing token ${v}`);
+  }
+  assert.match(tokens, /--fs-label:\s*20px/, 'the label floor is 20px');
+  assert.match(tokens, /--fg:\s*#F0F4FC/);
+  assert.match(tokens, /--accent:\s*#E2C383/);
+});
+
+test('every figure series is tabular', () => {
+  assert.match(readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8'),
+    /\.num\{font-variant-numeric:tabular-nums/);
+});
+
+test('each slide is one phone screen', () => {
+  // the narrow block pins the page to the viewport and lets it scroll inside
+  const narrow = deckCss.slice(deckCss.indexOf('NARROW — ONE PAGE PER SCREEN'));
+  assert.match(narrow, /height:100vh;height:100dvh/, 'a page is one viewport tall');
+  assert.match(narrow, /overflow-y:auto/, 'content longer than the screen scrolls inside the page');
+  assert.match(narrow, /scroll-snap-align:start/, 'the document snaps page to page');
+  assert.match(narrow, /overscroll-behavior:contain/, 'an inner scroll does not flick the page on');
+});
+
+test('the eight slide sections carry the new copy', () => {
+  assert.match(html, /I clean and verify transaction data, then turn it into numbers a factory floor can act on\./);
+  assert.match(html, /One small holding carried half the risk\./);
+  assert.match(html, /Graduate\. Analyst in progress\./);
+  assert.match(html, /Three months on a bank floor\./);
+  assert.match(html, /I read what the plants are hiring for\./);
+  assert.match(html, /What I bring to a desk\./);
+  assert.match(html, /I check the numbers before I believe them\./);
+  // the two CTAs on the cover
+  assert.match(html, /Download CV/);
+  assert.match(html, /See the projects/);
+  // and the cut lines are gone
+  assert.ok(!/Stock Market · Industrial Finance/.test(html), 'the duplicate cover line is retired');
+  assert.ok(!/Date of birth/.test(html), 'date of birth is off the profile slide');
 });

@@ -1,21 +1,72 @@
 /* ── Design tokens ────────────────────────────────────────────
-   Palette is locked: navy/black + gold carry content; violet is a
-   retired UI accent kept only so older rules do not break.
+   Palette is locked: navy/black + gold carry content.
+
+   TEXT COLOUR — three values, nothing else. No opacity, no grey, no
+   fourth tint: a label is readable, it just differs from the value by
+   size and weight.
+     --fg      primary    values, titles
+     --fg-2    secondary  labels, captions, descriptions
+     --accent  gold       the number or item name that matters
+
+   TYPE — every size on the 1920x1080 stage comes from this ramp.
+   Nothing outside it. Weights are fixed per role:
+     titles 600 · values 500 · reading 400 · labels 500
    ──────────────────────────────────────────────────────────── */
 :root{
+  /* surfaces (not text) */
   --ink:#05080F;
   --ink-1:#0A1020;
   --navy:#0C1834;
   --navy-2:#12224A;
   --line:rgba(160,190,235,0.24);
   --line-2:rgba(160,190,235,0.42);
+
+  /* text — exactly three. These root values are the ones /case-study was
+     designed against; the deck narrows --fg-2 a step in deck.css so labels sit
+     clearly below values instead of beside them. */
   --fg:#F0F4FC;
   --fg-2:#E8EFFA;
-  --fg-3:#E8EFFA;
-  --gold:#E2C383;
-  --coral:#E08674;
+  --accent:#E2C383;
+
+  /* retained aliases so older rules resolve to the same ink */
+  --fg-3:var(--fg-2);
+  --gold:var(--accent);
+  --coral:#E08674;            /* marks and deltas only — never body text */
+
+  /* one family for every word in the deck, labels included. --mono is kept as
+     a real mono stack ONLY because /case-study (tier 2) is out of scope and
+     still styles its eyebrows and table figures with it; nothing in the deck
+     may use it — the audit greps for `var(--mono)` in deck/dashboard/chart CSS
+     and requires zero hits. */
   --sans:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Consolas,monospace;
+
+  /* ── type ramp (stage 1920x1080) ── */
+  --fs-display:116px;         /* cover name                  600 */
+  --fs-h:72px;                /* slide title, large          600 */
+  --fs-h-sm:64px;             /* slide title, running head   600 */
+  --fs-value:32px;            /* KPI value, main sentence    500 */
+  --fs-value-sm:28px;         /* secondary value             500 */
+  --fs-body:26px;             /* reading text                400 */
+  --fs-label:20px;            /* label and caption — the floor, 500 */
+
+  --fw-title:600;
+  --fw-value:500;
+  --fw-body:400;
+  --fw-label:500;
+
+  /* ── mobile ramp ──
+     Not stage px: optically equivalent sizes for a 390–430px viewport, where
+     26px body would read like 60px on the stage. The clamps bottom out at the
+     smallest size that is still comfortable on a phone — 14px label, 16px
+     reading — so no page ever renders type below that. */
+  --m-display:clamp(38px,10.5vw,58px);
+  --m-h:clamp(27px,7.2vw,38px);
+  --m-value:clamp(20px,5.6vw,27px);
+  --m-value-sm:clamp(17.5px,4.6vw,22px);
+  --m-body:clamp(16px,4.3vw,18px);
+  --m-label:clamp(14px,3.6vw,15.5px);
+
   --pad:84px;
   --chrome-pad:clamp(16px,2.8vw,64px);
   --violet:#5D00FF;

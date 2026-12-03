@@ -13,15 +13,8 @@ const job = experience[0];
     <div class="exp-head rv" style="--d:0">
       <div class="exp-title">
         <div class="eyebrow">03 — Experience</div>
-        <h2>
-          Inside a real operating floor.<small>
-            {job.role} · {job.employer}, {job.unit} · {job.window}
-          </small>
-        </h2>
-      </div>
-      <div class="stagemark">
-        <b class="num">{String(job.months).padStart(2, '0')} <em style="font-style:normal;color:var(--fg-3)">months</em></b>
-        <span>Front-office exposure</span>
+        <h2>Three months on a bank floor.</h2>
+        <p class="sub">{job.role} · {job.employer}, {job.unit} · {job.window}</p>
       </div>
     </div>
 
@@ -34,19 +27,18 @@ const job = experience[0];
       </div>
 
       <div class="blk rv" style="--d:2">
-        <div class="tiny">What it taught me — and where it points</div>
-        <div style="display:grid;gap:18px">
+        <div class="tiny">What it taught me</div>
+        <div class="learn">
           {job.taught.map((row) => (
             <div class="learn-row">
-              <span class="tiny" style="letter-spacing:.12em;color:var(--gold)">{row.label}</span>
-              <span class="small" style="color:var(--fg)">{row.text}</span>
+              <span class="k">{row.label}</span>
+              <span class="t">{row.text}</span>
             </div>
           ))}
-          <div class="rule" style="margin-top:4px"></div>
-          <div class="learn-row">
-            <span class="tiny" style="letter-spacing:.12em">Next step</span>
-            <span class="small" style="color:var(--fg-2)">{job.next}</span>
-          </div>
+        </div>
+        <div class="next">
+          <span class="k">Next step</span>
+          <span class="t">{job.next}</span>
         </div>
       </div>
     </div>

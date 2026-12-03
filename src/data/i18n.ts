@@ -7,21 +7,21 @@
 
 export const en = {
   brand: { mark: 'PX PHU', suffix: '/ Portfolio' },
-  modes: { deck: 'Scroll', read: 'Read' },
+  modes: { deck: 'Slide', read: 'Scroll' },
   group: {
     readingMode: 'Reading mode',
-    slides: 'Slides',
-    deck: 'Slide navigation',
+    slides: 'Pages',
+    deck: 'Page navigation',
   },
-  hint: 'Scroll, swipe or press ↓ · arrows work too',
-  pager: { prev: 'Previous slide', next: 'Next slide' },
+  hint: 'Next page · swipe or press ↓',
+  pager: { prev: 'Previous page', next: 'Next page' },
   slideNames: [
     'Cover',
     'Profile',
     'Experience',
     'Project 01',
     'Project 02',
-    'Binh Duong fit',
+    'Binh Duong',
     'Capabilities',
     'Contact',
   ],

@@ -23,6 +23,11 @@ const fmtSharpe = (v: number) => v.toFixed(4);
    scales with the box, so a 900-wide box rendered 15px type at ~11px on screen.
    At 620 the type lands at the size it is written. */
 const AW = 620, AH = 430, APL = 46, APR = 14, APT = 34, APB = 42;
+/* SVG type is authored in viewBox units. The 620-unit box renders in a
+   780-1000px panel (x1.26-1.61), so --fs-label's 20 units land at 25-32px
+   and --fs-body's 26 units at 33-42px on screen. The 900-unit week box
+   renders at x0.87-1.11, so those floors need 24 and 30 units there. */
+const A_LABEL = 20, A_BODY = 26, W_LABEL = 24, W_BODY = 30;
 const AIW = AW - APL - APR, AIH = AH - APT - APB;
 const pctMax = 60;
 const bandW = AIW / stocks.length;
@@ -129,7 +134,7 @@ const wline = weeks.map((k, i) => `${i ? 'L' : 'M'}${wcx(i).toFixed(1)} ${wy(k.c
       {gridPct.map((p) => (
         <g class="pf-grid">
           <line x1={APL} x2={AW - APR} y1={ay(p)} y2={ay(p)} />
-          <text x={APL - 10} y={ay(p) + 5} text-anchor="end">{p}%</text>
+          <text font-size={A_LABEL} x={APL - 10} y={ay(p) + 5} text-anchor="end">{p}%</text>
         </g>
       ))}
       {stocks.map((s, i) => {
@@ -142,9 +147,9 @@ const wline = weeks.map((k, i) => `${i ? 'L' : 'M'}${wcx(i).toFixed(1)} ${wy(k.c
           <g class={`pf-bar pf-b-${s.t}`}>
             <rect class="pf-w" x={cx - 52} y={ay(wpct)} width="46" height={APT + AIH - ay(wpct)} />
             <rect class="pf-r" x={cx + 6} y={ay(rpct)} width="46" height={APT + AIH - ay(rpct)} />
-            <text class="pf-val pf-val-w" x={cx - 29} y={ay(wpct) - off} text-anchor="middle">{wpct.toFixed(0)}%</text>
-            <text class="pf-val pf-val-r" x={cx + 29} y={ay(rpct) - off} text-anchor="middle">{rpct.toFixed(1)}%</text>
-            <text class="pf-tick" x={cx} y={AH - 12} text-anchor="middle">{s.t}</text>
+            <text class="pf-val pf-val-w" font-size={A_LABEL} x={cx - 29} y={ay(wpct) - off} text-anchor="middle">{wpct.toFixed(0)}%</text>
+            <text class="pf-val pf-val-r" font-size={A_LABEL} x={cx + 29} y={ay(rpct) - off} text-anchor="middle">{rpct.toFixed(1)}%</text>
+            <text class="pf-tick" font-size={A_LABEL} x={cx} y={AH - 12} text-anchor="middle">{s.t}</text>
           </g>
         );
       })}
@@ -156,17 +161,17 @@ const wline = weeks.map((k, i) => `${i ? 'L' : 'M'}${wcx(i).toFixed(1)} ${wy(k.c
       {gridVal.map((v) => (
         <g class="pf-grid">
           <line x1={APL} x2={AW - APR} y1={by(v)} y2={by(v)} />
-          <text x={APL - 10} y={by(v) + 5} text-anchor="end">{v}</text>
+          <text font-size={A_LABEL} x={APL - 10} y={by(v) + 5} text-anchor="end">{v}</text>
         </g>
       ))}
       <path class="pf-area" d={bArea} />
       <path class="pf-vnline" d={bLine(vn)} />
       <path class="pf-pfline" d={bLine(pf)} />
       {dateMarks.map((m) => (
-        <text class="pf-tick" x={m.x} y={AH - 12} text-anchor={m.anchor}>{m.label}</text>
+        <text class="pf-tick" font-size={A_LABEL} x={m.x} y={AH - 12} text-anchor={m.anchor}>{m.label}</text>
       ))}
-      <text class="pf-endlab pf-endlab-pf" x={bx(41) - 6} y={by(pf[41]) - 12} text-anchor="end">Portfolio {pf[41].toFixed(1)}</text>
-      <text class="pf-endlab pf-endlab-vn" x={bx(41) - 6} y={by(vn[41]) + 20} text-anchor="end">VN-Index {vn[41].toFixed(1)}</text>
+      <text class="pf-endlab pf-endlab-pf" font-size={A_BODY} x={bx(41) - 6} y={by(pf[41]) - 12} text-anchor="end">Portfolio {pf[41].toFixed(1)}</text>
+      <text class="pf-endlab pf-endlab-vn" font-size={A_BODY} x={bx(41) - 6} y={by(vn[41]) + 20} text-anchor="end">VN-Index {vn[41].toFixed(1)}</text>
     </svg>
   </figure>
 
@@ -184,15 +189,15 @@ const wline = weeks.map((k, i) => `${i ? 'L' : 'M'}${wcx(i).toFixed(1)} ${wy(k.c
       {[0, 3, 6].map((v) => (
         <g class="pf-grid">
           <line x1={WPL} x2={WW - WPR} y1={wy(v)} y2={wy(v)} />
-          <text x={WPL - 10} y={wy(v) + 4} text-anchor="end">{v}%</text>
+          <text font-size={W_LABEL} x={WPL - 10} y={wy(v) + 4} text-anchor="end">{v}%</text>
         </g>
       ))}
       <path class="pf-wline" d={wline} />
       {weeks.map((k, i) => (
         <g class={`pf-wdot${k.w === 'W5' ? ' peak' : k.w === 'W6' ? ' dip' : ''}`}>
           <circle cx={wcx(i)} cy={wy(k.cum)} r="4" />
-          <text x={wcx(i)} y={wy(k.cum) - 11} text-anchor="middle">{k.cum.toFixed(1)}</text>
-          <text class="pf-tick" x={wcx(i)} y={WH - 8} text-anchor="middle">{k.w}</text>
+          <text font-size={W_BODY} x={wcx(i)} y={wy(k.cum) - 11} text-anchor="middle">{k.cum.toFixed(1)}</text>
+          <text class="pf-tick" font-size={W_LABEL} x={wcx(i)} y={WH - 8} text-anchor="middle">{k.w}</text>
         </g>
       ))}
     </svg>

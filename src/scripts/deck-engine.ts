@@ -151,11 +151,16 @@ function boot(): void {
     if (m === 'read') {
       window.scrollTo({ top: Math.round(i * 1080 * readScale()), behavior: smooth ? motion() : 'auto' });
     } else if (m === 'doc') {
+      // One page per screen: land on the slide's own top edge so the
+      // scroll-snap has nothing to correct for.
       const el = slides[i];
-      const y =
-        el.getBoundingClientRect().top +
-        (window.pageYOffset || document.documentElement.scrollTop || 0) -
-        6;
+      let y = 0;
+      let n: HTMLElement | null = el;
+      while (n) {
+        y += n.offsetTop;
+        n = n.offsetParent as HTMLElement | null;
+        if (n && n.id === 'deck') break;
+      }
       window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: smooth ? motion() : 'auto' });
     }
   }

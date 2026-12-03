@@ -1,7 +1,6 @@
 ---
 import { vn30Project as p } from '../../data/projects';
 import BarList, { type BarRow } from '../charts/BarList.astro';
-import ScoreTicks from '../charts/ScoreTicks.astro';
 
 const grangerBars: BarRow[] = p.granger.rows.map((r) => ({
   label: r.label,
@@ -13,40 +12,39 @@ const grangerBars: BarRow[] = p.granger.rows.map((r) => ({
 ---
 
 <section class="slide" id="s5" aria-label="Project 2">
-  <div class="proj" style="padding-top:15px">
-    <div class="stack" style="justify-content:space-between;height:100%">
+  <div class="proj">
+    <div class="proj-l">
       <div class="proj-index rv" style="--d:0"><b class="num">{p.index}</b><span>{p.kicker}</span></div>
-      <h2 class="rv" style="--d:1;font-size:46px">{p.title}</h2>
-      <p class="lede rv" style="--d:2;font-size:19px" set:html={p.lede} />
-      <div class="tests rv" style="--d:3">
-        {p.tests.map((t) => (
+      <h2 class="rv" style="--d:1">{p.title}</h2>
+      <p class="sub rv" style="--d:2">{p.sub}</p>
+
+      <dl class="figs rv" style="--d:3">
+        {p.figures.map((f) => (
           <div>
-            <span class="t">{t.title}</span>
-            <span class="d" set:html={t.body} />
-            <span class={t.ok ? 'ok' : 'no'}>
-              <ScoreTicks score={t.score} of={t.of} label={t.title} />
-            </span>
+            <dt class="num">{f.v}</dt>
+            <dd>{f.l}</dd>
           </div>
         ))}
-      </div>
-      <div class="chips rv" style="--d:4">
-        {p.chips.map((c) => <span class="chip">{c}</span>)}
+      </dl>
+
+      <dl class="lines rv" style="--d:4">
+        {p.lines.map((l) => (
+          <div><dt>{l.k}</dt><dd>{l.t}</dd></div>
+        ))}
+      </dl>
+
+      <div class="proj-foot rv" style="--d:5">
+        <div class="chips">
+          {p.chips.map((c) => <span class="chip">{c}</span>)}
+        </div>
       </div>
     </div>
 
-    <div class="stack rv" style="--d:2;gap:22px;justify-content:space-between;height:100%">
+    <div class="proj-r rv" style="--d:2">
       <div class="granger">
         <div class="gr-h">{p.granger.heading}</div>
         <BarList rows={grangerBars} max={5} variant="wide" ariaLabel={p.granger.heading} />
         <div class="gr-note">{p.granger.note}</div>
-      </div>
-      <div class="checks rv" style="--d:3">
-        {p.checks.map((c) => (
-          <div><em>{c.n}</em><span>{c.text}</span><span class="tiny">{c.tool}</span></div>
-        ))}
-      </div>
-      <div class="tiny" style="text-transform:none;letter-spacing:.01em;font-family:var(--sans);font-size:15px;line-height:1.45;color:var(--fg-3)">
-        {p.finding}
       </div>
     </div>
   </div>

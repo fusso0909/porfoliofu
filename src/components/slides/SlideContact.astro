@@ -7,13 +7,13 @@ import { withBase } from '../../data/paths';
   <div class="close-wrap">
     <div class="close-l">
       <div class="eyebrow rv" style="--d:0">08 — Contact</div>
-      <h2 class="rv" style="--d:1">Looking for an analyst who checks the numbers before believing them.</h2>
+      <h2 class="rv" style="--d:1">I check the numbers before I believe them.</h2>
       <p class="lede rv" style="--d:2">
-        Available from {person.availableLong} for finance and accounting roles in manufacturing — cost, planning,
-        internal control — based in Binh Duong. Happy to walk through either project, or the job-ad analysis on slide 06.
+        Open from {person.availableLong} for manufacturing finance and accounting: cost, planning, internal
+        control. Happy to walk through any project.
       </p>
       <div class="chips rv" style="--d:3">
-        <span class="chip" style="color:var(--gold);border-color:rgba(226,195,131,.48)">Available 11/2026</span>
+        <span class="chip gold">Available 11/2026</span>
         <span class="chip">Binh Duong · HCMC</span>
         <span class="chip">Full-time</span>
       </div>
@@ -26,13 +26,12 @@ import { withBase } from '../../data/paths';
         </a>
         <div><span>Phone</span><span class="num">{person.phone}</span></div>
         <div><span>Location</span><span>{person.location}</span></div>
-        <a href={withBase('/files/PhamXuanPhu_CV_2026.pdf')} download class="cv-dl">
+        <a href={withBase('files/PhamXuanPhu_CV_2026.pdf')} download class="cv-dl">
           <span>CV</span><span>Download PDF <em aria-hidden="true">↓</em></span>
         </a>
       </div>
       <div class="close-note rv" style="--d:3">
-        <p>{person.name} — Finance and Banking (Stock Market), University of Economics Ho Chi Minh City, 2023–2026.</p>
-        <p class="tiny">Portfolio compiled from my CV, two academic projects and an analysis of 268 live Binh Duong job ads.</p>
+        <p class="tiny">Built from my CV, two projects and 268 job ads.</p>
       </div>
     </div>
   </div>

@@ -12,12 +12,12 @@
 /* ── header + stage segment ── */
 .pf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
   padding-bottom:8px;border-bottom:1px solid var(--line-2);flex:0 0 auto}
-.pf-title b{display:block;font-size:17.5px;font-weight:500;color:var(--fg);letter-spacing:.01em}
-.pf-title span{display:block;margin-top:3px;font:500 12.5px/1.3 var(--mono);letter-spacing:.1em;
-  text-transform:uppercase;color:rgba(232,239,250,.86)}
+.pf-title b{display:block;font-size:var(--fs-value-sm);font-weight:var(--fw-title);color:var(--fg);letter-spacing:0}
+.pf-title span{display:block;margin-top:3px;font-size:var(--fs-label);line-height:1.4;font-family:var(--sans);font-weight:var(--fw-label);letter-spacing:0;
+  color:var(--fg-2)}
 .pf-stages{display:flex;border:1px solid var(--line-2);border-radius:2px;overflow:hidden;flex:0 0 auto}
 .pf-seg{padding:7px 13px;cursor:pointer;border-right:1px solid var(--line-2);
-  font:500 13px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:rgba(232,239,250,.78);
+  font-size:var(--fs-label);line-height:1.3;font-family:var(--sans);font-weight:var(--fw-label);letter-spacing:0;color:var(--fg-2);
   transition:background .2s,color .2s;white-space:nowrap}
 .pf-seg:last-child{border-right:0}
 .pf-seg:hover{color:var(--fg);background:rgba(226,195,131,.07)}
@@ -25,7 +25,7 @@
 #pfstage-base:checked    ~ .pf-head .pf-seg:nth-of-type(1),
 #pfstage-solver:checked  ~ .pf-head .pf-seg:nth-of-type(2),
 #pfstage-holdout:checked ~ .pf-head .pf-seg:nth-of-type(3){
-  background:var(--gold);color:#05080f;font-weight:600}
+  background:rgba(226,195,131,.18);color:var(--accent);font-weight:var(--fw-title)}
 
 /* ── KPI strip ── */
 .pf-kpis{flex:0 0 auto}
@@ -33,9 +33,9 @@
   border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .pf-kpi > div{padding:8px 12px;border-right:1px solid var(--line)}
 .pf-kpi > div:last-child{border-right:0}
-.pf-kpi b{display:block;font:300 30px/1.05 var(--sans);color:var(--fg);font-variant-numeric:tabular-nums}
-.pf-kpi span{display:block;margin-top:3px;font:500 12px/1.2 var(--mono);letter-spacing:.13em;
-  text-transform:uppercase;color:rgba(232,239,250,.72)}
+.pf-kpi b{display:block;font-size:var(--fs-value);line-height:1.1;font-family:var(--sans);font-weight:var(--fw-value);color:var(--fg);font-variant-numeric:tabular-nums}
+.pf-kpi span{display:block;margin-top:3px;font-size:var(--fs-label);line-height:1.3;font-family:var(--sans);font-weight:var(--fw-label);letter-spacing:0;
+  color:var(--fg-2)}
 #pfstage-base:checked    ~ .pf-kpis .pf-kpi.is-base,
 #pfstage-solver:checked  ~ .pf-kpis .pf-kpi.is-solver,
 #pfstage-holdout:checked ~ .pf-kpis .pf-kpi.is-holdout{display:grid}
@@ -45,7 +45,7 @@
 /* ── cross-filter chips ── */
 .pf-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:24px;flex:0 0 auto}
 .pf-chip{padding:5px 11px;border:1px solid var(--line-2);border-radius:2px;cursor:pointer;
-  font:500 13px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(232,239,250,.78);
+  font-size:var(--fs-label);line-height:1.3;font-family:var(--sans);font-weight:var(--fw-label);letter-spacing:0;color:var(--fg-2);
   transition:background .18s,color .18s,border-color .18s}
 .pf-chip:hover{color:var(--fg);border-color:var(--gold)}
 #pftick-all:checked ~ .pf-filters .pf-f-all,
@@ -54,21 +54,21 @@
 #pftick-HAC:checked ~ .pf-filters .pf-f-HAC,
 #pftick-ICT:checked ~ .pf-filters .pf-f-ICT,
 #pftick-VFG:checked ~ .pf-filters .pf-f-VFG{
-  background:var(--gold);color:#05080f;border-color:var(--gold);font-weight:600}
+  background:rgba(226,195,131,.18);color:var(--accent);border-color:var(--gold);font-weight:var(--fw-title)}
 
 .pf-warn{display:none;margin-left:4px;padding:5px 10px;border:1px solid rgba(224,134,116,.55);
-  background:rgba(224,134,116,.12);font:500 12.5px/1.25 var(--mono);letter-spacing:.02em;
-  color:#F0A092}
-.pf-warn b{color:#FFC3B6;font-weight:700}
+  background:rgba(224,134,116,.12);font-size:var(--fs-label);line-height:1.35;font-family:var(--sans);font-weight:var(--fw-value);letter-spacing:0;
+  color:var(--fg-2)}
+.pf-warn b{color:var(--accent);font-weight:var(--fw-value)}
 #pftick-HAC:checked ~ .pf-filters .pf-warn-HAC{display:inline-block}
 #pftick-ICT:checked ~ .pf-filters .pf-warn-ICT{display:inline-block}
 
 /* cross-filter dimming — the bar chart carries the per-stock argument */
-#pftick-TSC:checked ~ .pf-mainfig .pf-bar:not(.pf-b-TSC),
-#pftick-COM:checked ~ .pf-mainfig .pf-bar:not(.pf-b-COM),
-#pftick-HAC:checked ~ .pf-mainfig .pf-bar:not(.pf-b-HAC),
-#pftick-ICT:checked ~ .pf-mainfig .pf-bar:not(.pf-b-ICT),
-#pftick-VFG:checked ~ .pf-mainfig .pf-bar:not(.pf-b-VFG){opacity:.26}
+#pftick-TSC:checked ~ .pf-mainfig .pf-bar:not(.pf-b-TSC) .pf-w,.pf-mainfig .pf-bar:not(.pf-b-TSC) .pf-r,
+#pftick-COM:checked ~ .pf-mainfig .pf-bar:not(.pf-b-COM) .pf-w,.pf-mainfig .pf-bar:not(.pf-b-COM) .pf-r,
+#pftick-HAC:checked ~ .pf-mainfig .pf-bar:not(.pf-b-HAC) .pf-w,.pf-mainfig .pf-bar:not(.pf-b-HAC) .pf-r,
+#pftick-ICT:checked ~ .pf-mainfig .pf-bar:not(.pf-b-ICT) .pf-w,.pf-mainfig .pf-bar:not(.pf-b-ICT) .pf-r,
+#pftick-VFG:checked ~ .pf-mainfig .pf-bar:not(.pf-b-VFG) .pf-w,.pf-mainfig .pf-bar:not(.pf-b-VFG) .pf-r{opacity:.26}
 
 #pftick-TSC:checked ~ .pf-mainfig .pf-b-TSC .pf-r,
 #pftick-COM:checked ~ .pf-mainfig .pf-b-COM .pf-r,
@@ -79,7 +79,7 @@
 #pftick-COM:checked ~ .pf-mainfig .pf-b-COM .pf-val-r,
 #pftick-HAC:checked ~ .pf-mainfig .pf-b-HAC .pf-val-r,
 #pftick-ICT:checked ~ .pf-mainfig .pf-b-ICT .pf-val-r,
-#pftick-VFG:checked ~ .pf-mainfig .pf-b-VFG .pf-val-r{fill:var(--coral);font-weight:700}
+#pftick-VFG:checked ~ .pf-mainfig .pf-b-VFG .pf-val-r{fill:var(--accent);font-weight:var(--fw-value)}
 
 /* ── figures ── */
 .pf-mainfig{margin:0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
@@ -93,18 +93,18 @@
 .pf-cap{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex:0 0 auto}
 .pf-maintabs{display:flex;border:1px solid var(--line-2)}
 .pf-maintabs label{padding:5px 12px;cursor:pointer;border-right:1px solid var(--line-2);
-  font:500 13px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
-  color:rgba(232,239,250,.78);transition:.18s;white-space:nowrap}
+  font-size:var(--fs-label);line-height:1.3;font-family:var(--sans);font-weight:var(--fw-label);letter-spacing:0;
+  color:var(--fg-2);transition:.18s;white-space:nowrap}
 .pf-maintabs label:last-child{border-right:0}
 .pf-maintabs label:hover{color:var(--fg)}
-.pf-cap-sub{font:500 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;
-  color:rgba(232,239,250,.7)}
+.pf-cap-sub{font-size:var(--fs-label);line-height:1.3;font-family:var(--sans);font-weight:var(--fw-label);letter-spacing:0;
+  color:var(--fg-2)}
 
 #pfmain-risk:checked   ~ .pf-mainfig .pf-maintabs label:nth-child(1),
 #pfmain-growth:checked ~ .pf-mainfig .pf-maintabs label:nth-child(2),
 #pfweek-cum:checked    ~ .pf-weekfig .pf-maintabs label:nth-child(1),
 #pfweek-bar:checked    ~ .pf-weekfig .pf-maintabs label:nth-child(2){
-  background:var(--gold);color:#05080f;font-weight:600}
+  background:rgba(226,195,131,.18);color:var(--accent);font-weight:var(--fw-title)}
 
 .pf-sub-growth{display:none}
 #pfmain-growth:checked ~ .pf-mainfig .pf-sub-risk{display:none}
@@ -125,19 +125,20 @@
   transition:background .2s;min-height:1px}
 .pf-wb.neg i{background:rgba(224,134,116,.75)}
 .pf-wb:hover i{background:var(--gold)}
-.pf-wb em{position:absolute;top:-2px;font:600 11px/1 var(--mono);font-style:normal;color:var(--fg-2)}
-.pf-wb u{position:absolute;bottom:-17px;text-decoration:none;font:500 11.5px/1 var(--mono);color:rgba(232,239,250,.72)}
+.pf-wb em{position:absolute;top:-2px;font-size:var(--fs-label);line-height:1.2;font-family:var(--sans);font-weight:var(--fw-value);font-style:normal;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.pf-wb u{position:absolute;bottom:-17px;text-decoration:none;font-size:var(--fs-label);line-height:1.2;font-family:var(--sans);font-weight:var(--fw-label);color:var(--fg-2)}
 
 /* ── svg marks ──
-   Type follows the bullets: Inter (var(--sans)) at real weight, not the mono
-   face. Mono at 11px with letter-spacing is what read as dim on navy. */
+   Inter only, real weights, three inks. SVG font sizes are authored in viewBox
+   units in PortfolioMini.astro: the 620-unit box scales x1.26-1.61 into its
+   panel, so 20 authored units render 25-32px on screen. */
 .pf-grid line{stroke:rgba(160,190,235,.16);stroke-width:1}
-.pf-grid text{fill:rgba(232,239,250,.82);font:500 15px var(--sans);font-variant-numeric:tabular-nums}
-.pf-tick{fill:var(--fg-2);font:500 18px var(--sans);letter-spacing:.01em}
-.pf-val{font:600 19px var(--sans);font-variant-numeric:tabular-nums}
+.pf-grid text{fill:var(--fg-2);font-family:var(--sans);font-weight:var(--fw-label);font-variant-numeric:tabular-nums}
+.pf-tick{fill:var(--fg-2);font-family:var(--sans);font-weight:var(--fw-label);letter-spacing:0}
+.pf-val{font-family:var(--sans);font-weight:var(--fw-value);font-variant-numeric:tabular-nums}
 .pf-val-w{fill:var(--fg);font-weight:600}
 .pf-val-r{fill:var(--gold)}
-.pf-endlab{font:500 18px var(--sans);letter-spacing:0}
+.pf-endlab{font-family:var(--sans);font-weight:var(--fw-value);letter-spacing:0;font-variant-numeric:tabular-nums}
 .pf-endlab-pf{fill:var(--gold)}
 .pf-endlab-vn{fill:var(--fg-2)}
 
@@ -151,17 +152,17 @@
 
 .pf-wline{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linejoin:round}
 .pf-wdot circle{fill:var(--gold)}
-.pf-wdot text{fill:var(--fg-2);font:600 10px var(--mono)}
+.pf-wdot text{fill:var(--fg-2);font-family:var(--sans);font-weight:var(--fw-value);font-variant-numeric:tabular-nums}
 .pf-wdot.peak circle{fill:#fff}
 .pf-wdot.dip circle{fill:var(--coral)}
-.pf-wdot.dip text{fill:var(--coral)}
+.pf-wdot.dip text{fill:var(--accent)}
 
 /* ── footer ── */
 .pf-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding-top:8px;border-top:1px solid var(--line-2);flex:0 0 auto;
-  font:500 13px/1.35 var(--mono);letter-spacing:.02em;color:rgba(232,239,250,.8)}
+  font-size:var(--fs-label);line-height:1.4;font-family:var(--sans);font-weight:var(--fw-label);letter-spacing:0;color:var(--fg-2)}
 .pf-legend{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto;
-  font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:rgba(232,239,250,.72)}
+  font-size:var(--fs-label);line-height:1.3;font-family:var(--sans);font-weight:var(--fw-label);letter-spacing:0;color:var(--fg-2)}
 .pf-legend i{display:inline-block;width:9px;height:9px;margin-left:7px}
 .pf-legend i:first-child{margin-left:0}
 .lg-w{background:rgba(160,190,235,.55)}
@@ -171,14 +172,54 @@
 .pf-legend-growth{display:none}
 #pfmain-growth:checked ~ .pf-mainfig .pf-legend-risk{display:none}
 #pfmain-growth:checked ~ .pf-mainfig .pf-legend-growth{display:inline-flex}
-.pf-claim{flex:1 1 auto;color:rgba(232,239,250,.82)}
-.pf-claim b{color:#FFC3B6;font-weight:700}
+.pf-claim{flex:1 1 auto;color:var(--fg-2)}
+.pf-claim b{color:var(--accent);font-weight:var(--fw-value);font-variant-numeric:tabular-nums}
 .pf-open{flex:0 0 auto;padding:7px 14px;border:1px solid var(--gold);border-radius:2px;
-  font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);
+  font-size:var(--fs-label);line-height:1.3;font-family:var(--sans);font-weight:var(--fw-label);letter-spacing:0;color:var(--accent);
   text-decoration:none;transition:background .2s,color .2s;white-space:nowrap}
-.pf-open:hover{background:var(--gold);color:#05080f}
+.pf-open:hover{background:rgba(226,195,131,.18);color:var(--accent)}
 
 /* keyboard focus ring on the label that owns the focused radio */
 .pfmini > input:focus-visible ~ .pf-head label[for],
 .pfmini > input:focus-visible ~ .pf-filters label[for],
 .pfmini > input:focus-visible ~ figure label[for]{outline:1px solid var(--gold);outline-offset:2px}
+
+/* ══════════ PHONE — THE DASHBOARD STACKS ══════════
+   The widget is a four-column affair that only works at panel width. On a
+   phone the stage column is ~350px, so the header, the KPI strip and the
+   main-chart caption each need their own line, and the two charts get a
+   fixed 3:2 box instead of borrowing the panel's height. Sizes use the --m-*
+   ramp so the widget reads at the same weight as the rest of the page. */
+@media screen and (max-width:1024px),screen and (max-height:560px){
+  .pfmini{height:auto;gap:14px}
+  .pf-head{flex-direction:column;align-items:flex-start;gap:10px;padding-bottom:10px}
+  .pf-title b{font-size:var(--m-value-sm)}
+  .pf-title span{font-size:var(--m-label);margin-top:2px}
+  .pf-stages{width:100%}
+  .pf-seg{flex:1 1 0;text-align:center;padding:9px 6px;font-size:var(--m-label)}
+
+  .pf-kpi{grid-template-columns:1fr 1fr}
+  .pf-kpi > div{padding:10px 10px 10px 0;border-right:0}
+  .pf-kpi > div:nth-child(even){padding-left:10px;border-left:1px solid var(--line)}
+  .pf-kpi > div:nth-child(n+3){border-top:1px solid var(--line)}
+  .pf-kpi b{font-size:var(--m-value)}
+  .pf-kpi span{font-size:var(--m-label)}
+
+  .pf-filters{gap:6px}
+  .pf-chip{padding:7px 9px;font-size:var(--m-label)}
+  .pf-warn{margin-left:0;font-size:var(--m-label);line-height:1.4}
+
+  .pf-mainfig,.pf-weekfig{flex:0 0 auto}
+  .pf-mainfig .pf-svg{height:auto;aspect-ratio:3/2}
+  .pf-cap{flex-wrap:wrap;gap:8px 10px;margin-bottom:8px}
+  .pf-maintabs label{padding:7px 10px;font-size:var(--m-label)}
+  .pf-cap-sub{font-size:var(--m-label)}
+  .pf-view-weeks{height:104px}
+  .pf-wb u{bottom:-19px;font-size:var(--m-label)}
+  .pf-wb em{font-size:var(--m-label)}
+
+  .pf-foot{flex-wrap:wrap;gap:10px;padding-top:12px;font-size:var(--m-label)}
+  .pf-claim{flex:1 1 100%}
+  .pf-open{padding:10px 14px;font-size:var(--m-label)}
+  .pf-legend{font-size:var(--m-label)}
+}

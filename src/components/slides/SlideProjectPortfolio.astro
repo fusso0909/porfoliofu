@@ -4,22 +4,36 @@ import PortfolioMini from '../charts/PortfolioMini.astro';
 ---
 
 <section class="slide" id="s4" aria-label="Project 1">
-  <div class="proj" style="padding-top:15px">
-    <div class="stack" style="justify-content:space-between;height:100%">
+  <div class="proj">
+    <div class="proj-l">
       <div class="proj-index rv" style="--d:0"><b class="num">{p.index}</b><span>{p.kicker}</span></div>
-      <h2 class="rv" style="--d:1;font-size:46px">{p.title}</h2>
-      {p.lede.map((line) => (
-        <p class="lede rv" style="--d:2;font-size:19px" set:html={line} />
-      ))}
-      <ul class="bul rv" style="--d:3">
-        {p.bullets.map((line) => <li set:html={line} />)}
-      </ul>
-      <div class="chips rv" style="--d:4">
-        {p.chips.map((c) => <span class="chip">{c}</span>)}
+      <h2 class="rv" style="--d:1">{p.title}</h2>
+      <p class="sub rv" style="--d:2">{p.sub}</p>
+
+      <dl class="figs rv" style="--d:3">
+        {p.figures.map((f) => (
+          <div>
+            <dt class="num">{f.v}</dt>
+            <dd>{f.l}{f.alt ? <em> · {f.alt}</em> : null}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <dl class="lines rv" style="--d:4">
+        {p.lines.map((l) => (
+          <div><dt>{l.k}</dt><dd>{l.t}</dd></div>
+        ))}
+      </dl>
+
+      <div class="proj-foot rv" style="--d:5">
+        <p class="tiny">{p.role}</p>
+        <div class="chips">
+          {p.chips.map((c) => <span class="chip">{c}</span>)}
+        </div>
       </div>
     </div>
 
-    <div class="stack rv dash-stack" style="--d:2">
+    <div class="proj-r rv" style="--d:2">
       <PortfolioMini />
     </div>
   </div>

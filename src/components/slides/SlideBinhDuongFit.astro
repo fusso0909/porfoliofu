@@ -1,5 +1,5 @@
 ---
-import { demandRows, sample, entryPoint, studyNow } from '../../data/binhduong-market';
+import { demandRows, sample, entryPoint } from '../../data/binhduong-market';
 import BarList, { type BarRow } from '../charts/BarList.astro';
 
 // Built here, not in the data file: the data file holds evidence, this is a
@@ -11,39 +11,62 @@ const demandBars: BarRow[] = demandRows.map((r) => ({
   hot: r.hot,
   hint: `of ${sample.primarySample} coded ads`,
 }));
+
+const funnel = [
+  { v: '268', l: 'ads read' },
+  { v: String(entryPoint.ofSample), l: 'finance and planning' },
+  { v: String(entryPoint.noExperienceAds), l: 'need no experience' },
+];
 ---
 
-<section class="slide" id="s6" aria-label="Binh Duong fit">
+<section class="slide" id="s6" aria-label="Binh Duong">
   <div class="fit">
     <div class="fit-l">
       <div>
         <div class="eyebrow rv" style="--d:0">06 — Why Binh Duong</div>
-        <h2 class="rv" style="--d:1;margin-top:17px;font-size:48px">I read what the plants are hiring for.</h2>
+        <h2 class="rv" style="--d:1">I read what the plants are hiring for.</h2>
       </div>
-      <p class="lede rv" style="--d:2;font-size:20px;line-height:1.45">
-        Before applying, I pulled 268 live Binh Duong job ads from CareerViet and coded the requirement text of
-        the <b style="color:var(--fg);font-weight:500">{sample.primarySample} finance, accounting and planning
-        roles</b> among them.
+
+      <div class="funnel rv" style="--d:2">
+        {funnel.map((f, i) => (
+          <>
+            {i ? <span class="arrow" aria-hidden="true">→</span> : null}
+            <div class="fstep">
+              <b class="num">{f.v}</b>
+              <span>{f.l}</span>
+            </div>
+          </>
+        ))}
+      </div>
+
+      <p class="small rv" style="--d:3;color:var(--fg)">
+        The zone hires people who close a month on an ERP and cost a production order. I am targeting
+        junior accounting and cost-assistant roles.
       </p>
-      <ul class="bul rv" style="--d:3">
-        <li>
-          <b>What that told me.</b> The zone does not hire capital-markets analysts. It hires people who close a month
-          on an ERP, reconcile a warehouse, cost a production order and file VAT on time.
-        </li>
-        <li>
-          <b>And where I actually enter.</b> Only <b>{entryPoint.noExperienceAds} of those {entryPoint.ofSample} ads</b>{' '}
-          accept no experience, so I am targeting junior accounting and cost-assistant roles.
-        </li>
-      </ul>
-      <div class="chips rv" style="--d:4;margin-bottom:9px">
-        <span class="chip">Binh Duong · HCMC</span><span class="chip">Factory finance</span><span class="chip">Available 11/2026</span>
+
+      <div class="fit-block rv" style="--d:4">
+        <div class="fh">Where I am honest</div>
+        <div class="learn">
+          <div>
+            <em class="ok">Solid</em>
+            <span><b>Excel and document control.</b> Excel is the second most-requested skill on the list at <b>68%</b>.</span>
+          </div>
+          <div>
+            <em class="no">No</em>
+            <span><b>No ERP hands-on, no VAT filing, no plant costing yet.</b></span>
+          </div>
+          <div>
+            <em class="now">Now</em>
+            <span><b>Studying</b> MISA / FAST and ERP cost flows.</span>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="fit-r">
       <div class="demo rv" style="--d:2">
         <div class="demo-h">
-          <span>What Binh Duong employers ask for</span><span></span><span>/ {sample.primarySample}</span>
+          <span>What Binh Duong employers ask for</span><span></span><span class="num">/ {sample.primarySample}</span>
         </div>
         <BarList
           rows={demandBars}
@@ -52,26 +75,7 @@ const demandBars: BarRow[] = demandRows.map((r) => ({
           ariaLabel={`Share of ${sample.primarySample} Binh Duong finance ads asking for each skill`}
         />
         <div class="demo-foot">
-          {sample.primarySample} finance/accounting/planning ads, CareerViet Binh Duong, {sample.scrapedOn}. Multi-coded —
-          sums past 100%. A separate 55-ad sample returned the same rank order.
-        </div>
-      </div>
-
-      <div class="fit-block rv" style="--d:3">
-        <div class="fh">Where I am honest</div>
-        <div class="learn">
-          <div>
-            <em>Solid</em>
-            <span><b>Excel and document control.</b> Excel is the second most-requested skill on the list at <b>68%</b>.</span>
-          </div>
-          <div>
-            <em>No</em>
-            <span><b>No ERP hands-on, no VAT filing, no plant costing yet.</b></span>
-          </div>
-          <div>
-            <em>Now</em>
-            <span><b>Studying</b> {studyNow.join(', ')}.</span>
-          </div>
+          {sample.primarySample} ads, CareerViet Binh Duong, {sample.scrapedOn}. Shares add up past 100%.
         </div>
       </div>
     </div>
