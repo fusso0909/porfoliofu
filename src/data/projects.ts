@@ -45,19 +45,19 @@ export const vn30Project = {
     {
       title: 'Is the data safe to test?',
       body: 'Markets spike; they are not tidy bell curves. Four of the five stocks had fat tails — kurtosis <b>4.6 to 7.1×</b> a normal curve — so every test was built to absorb that instead of pretending it away.',
-      result: '5 / 5',
+      score: 5, of: 5,
       ok: true,
     },
     {
       title: 'Do volume and price move together?',
       body: 'Yes — on all five stocks, and strongly. A jump in trading volume and a swing in price <b>arrive at the same moment</b>, rather than one running ahead of the other.',
-      result: '5 / 5',
+      score: 5, of: 5,
       ok: true,
     },
     {
       title: 'Does it survive a second method?',
       body: 'Re-tested with a model built for risk that changes over time. Confirmed on <b>four of five</b>; the fifth could not be estimated at all, so it is reported as a limit rather than counted as a win.',
-      result: '4 / 5',
+      score: 4, of: 5,
       ok: true,
     },
   ],
@@ -65,8 +65,8 @@ export const vn30Project = {
   granger: {
     heading: 'Which comes first? · tested both directions',
     rows: [
-      { from: 'Volume', to: 'Next price move', value: '0 / 5', sub: 'no signal', yes: false },
-      { from: 'Price move', to: 'Volume that follows', value: '5 / 5', sub: 'confirmed', yes: true },
+      { label: 'Volume → next price move', value: 0, of: 5, sub: 'no signal', yes: false },
+      { label: 'Price move → volume that follows', value: 5, of: 5, sub: 'confirmed', yes: true },
     ],
     note: 'Volume never predicted the next price move. A price move reliably predicted the volume that came after it.',
   },

@@ -1,5 +1,15 @@
 ---
 import { vn30Project as p } from '../../data/projects';
+import BarList, { type BarRow } from '../charts/BarList.astro';
+import ScoreTicks from '../charts/ScoreTicks.astro';
+
+const grangerBars: BarRow[] = p.granger.rows.map((r) => ({
+  label: r.label,
+  value: r.value,
+  display: `${r.value} / ${r.of}`,
+  hint: r.sub,
+  hot: r.yes,
+}));
 ---
 
 <section class="slide" id="s5" aria-label="Project 2">
@@ -13,7 +23,9 @@ import { vn30Project as p } from '../../data/projects';
           <div>
             <span class="t">{t.title}</span>
             <span class="d" set:html={t.body} />
-            <span class={t.ok ? 'ok' : 'no'}>{t.result}</span>
+            <span class={t.ok ? 'ok' : 'no'}>
+              <ScoreTicks score={t.score} of={t.of} label={t.title} />
+            </span>
           </div>
         ))}
       </div>
@@ -25,14 +37,7 @@ import { vn30Project as p } from '../../data/projects';
     <div class="stack rv" style="--d:2;gap:22px;justify-content:space-between;height:100%">
       <div class="granger">
         <div class="gr-h">{p.granger.heading}</div>
-        {p.granger.rows.map((row) => (
-          <div class={`gr-row ${row.yes ? 'yes' : 'no'}`}>
-            <span class="gr-from">{row.from}</span>
-            <span class="gr-arrow"></span>
-            <span class="gr-to">{row.to}</span>
-            <span class="gr-v">{row.value}<small>{row.sub}</small></span>
-          </div>
-        ))}
+        <BarList rows={grangerBars} max={5} variant="wide" ariaLabel={p.granger.heading} />
         <div class="gr-note">{p.granger.note}</div>
       </div>
       <div class="checks rv" style="--d:3">

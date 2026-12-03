@@ -1,0 +1,24 @@
+---
+/**
+ * ScoreTicks — "4 / 5" as five ticks, filled to `score`, plus the fraction in
+ * readable digits so the result survives at a glance and in a printed PDF.
+ * Sits inside the .tests result cell on #s5. Numbers come from
+ * src/data/projects.ts (vn30Project.tests), never from this file.
+ */
+interface Props {
+  score: number;
+  of: number;
+  label: string;
+}
+
+const { score, of, label } = Astro.props;
+const ticks = Array.from({ length: of }, (_, i) => i < score);
+---
+
+<span class="score" data-score-row data-value={score}>
+  <span class="sr">{label}: {score} of {of}</span>
+  <span class="ticks" aria-hidden="true" title={`${label}: ${score} of ${of}`}>
+    {ticks.map((on) => <i class={on ? 'on' : ''} />)}
+  </span>
+  <span class="ticks-n">{score} / {of}</span>
+</span>

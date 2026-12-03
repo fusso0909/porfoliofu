@@ -1,5 +1,16 @@
 ---
 import { demandRows, sample, entryPoint, studyNow } from '../../data/binhduong-market';
+import BarList, { type BarRow } from '../charts/BarList.astro';
+
+// Built here, not in the data file: the data file holds evidence, this is a
+// view model. No arithmetic — `pct` is already the transcribed percentage.
+const demandBars: BarRow[] = demandRows.map((r) => ({
+  label: r.label,
+  value: r.pct,
+  display: `${r.pct}%`,
+  hot: r.hot,
+  hint: `of ${sample.primarySample} coded ads`,
+}));
 ---
 
 <section class="slide" id="s6" aria-label="Binh Duong fit">
@@ -33,13 +44,12 @@ import { demandRows, sample, entryPoint, studyNow } from '../../data/binhduong-m
         <div class="demo-h">
           <span>What Binh Duong employers ask for</span><span></span><span>/ {sample.primarySample}</span>
         </div>
-        {demandRows.map((row) => (
-          <div class={`demo-row${row.hot ? ' hot' : ''}`}>
-            <span class="n">{row.label}</span>
-            <span class="demo-bar"><i style={`--w:${row.pct / 100}`}></i></span>
-            <span class="p">{row.pct}%</span>
-          </div>
-        ))}
+        <BarList
+          rows={demandBars}
+          max={100}
+          variant="dense"
+          ariaLabel={`Share of ${sample.primarySample} Binh Duong finance ads asking for each skill`}
+        />
         <div class="demo-foot">
           {sample.primarySample} finance/accounting/planning ads, CareerViet Binh Duong, {sample.scrapedOn}. Multi-coded —
           sums past 100%. A separate 55-ad sample returned the same rank order.

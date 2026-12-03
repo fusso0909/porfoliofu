@@ -1,0 +1,44 @@
+---
+/**
+ * BarList — one ranked bar list.
+ * Used by #s5 (two Granger rows, max 5) and #s6 (twelve demand rows, max 100).
+ */
+export interface BarRow {
+  label: string;
+  value: number;
+  display: string;
+  hint?: string;
+  hot?: boolean;
+}
+
+interface Props {
+  rows: BarRow[];
+  max?: number;
+  variant?: 'wide' | 'dense';
+  ariaLabel: string;
+}
+
+const { rows, max = 100, variant = 'wide', ariaLabel } = Astro.props;
+---
+
+<div class={`barlist ${variant}`} role="list" aria-label={ariaLabel}>
+  {
+    rows.map((r, i) => (
+      <div
+        class={`bar-row${r.hot ? ' hot' : ''}`}
+        role="listitem"
+        tabindex="0"
+        data-bar-row
+        data-value={r.value}
+        style={`--w:${Math.min(1, Math.max(0, r.value / max))};--i:${i}`}
+      >
+        <span class="bar-n">{r.label}</span>
+        <span class="bar-t">
+          <i class="bar-f" />
+        </span>
+        <span class="bar-p">{r.display}</span>
+        {r.hint ? <span class="bar-h">{r.hint}</span> : null}
+      </div>
+    ))
+  }
+</div>
