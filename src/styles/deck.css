@@ -194,6 +194,28 @@ body::after{
 }
 
 /* ══════════ 03 EXPERIENCE ══════════ */
+/* Night-desk photograph as the slide's ground. The photo's empty left third
+   sits behind the headline; the layout is unchanged, only the plate under it. */
+.exp-slide{padding:0;display:block;overflow:hidden}
+.exp-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.exp-bg-img{
+  width:100%;height:100%;object-fit:cover;object-position:center;
+  display:block;
+}
+/* Scrim: the photo is high-contrast, so flatten it enough that 20px body text
+   never has to fight a bright screen or specular highlight. Two layers —
+   a top-left wash for the headline and a floor wash for the bullet text. */
+.exp-bg::after{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(105deg,rgba(5,8,15,.96) 0%,rgba(5,8,15,.90) 34%,rgba(5,8,15,.62) 58%,rgba(5,8,15,.48) 100%),
+    linear-gradient(to top,rgba(5,8,15,.92) 0%,rgba(5,8,15,.42) 30%,transparent 62%);
+}
+.exp-body{
+  position:relative;z-index:1;
+  padding:76px var(--pad);
+  display:flex;flex-direction:column;height:100%;justify-content:center;
+}
 .exp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;padding-bottom:28px;border-bottom:1px solid var(--line-2)}
 .exp-title h2{margin-top:14px}
 .exp-title h2 small{display:block;font-size:.36em;letter-spacing:.01em;line-height:1.4;color:var(--fg-2);font-weight:300;margin-top:.5em}
@@ -516,6 +538,14 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
   }
   .slide .rv{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
   #s1,#s8{padding:34px 20px 52px}
+  /* slide 3 pads via .exp-body so the photo can bleed to the edges */
+  #s3{padding:0}
+  .exp-body{padding:34px 20px 52px;height:auto;justify-content:flex-start}
+  /* A 16:9 plate inside a tall narrow box crops to a thin middle band, so aim
+     at the desk/monitor edge and lighten the scrim — at the desktop opacity
+     nothing of the photo survives at this size. */
+  .exp-bg-img{object-position:72% 42%}
+  .exp-bg::after{background:linear-gradient(to bottom,rgba(5,8,15,.72) 0%,rgba(5,8,15,.80) 55%,rgba(5,8,15,.94) 100%)}
 
   /* chrome collapses to a slim header over a scrim */
   .chrome::before{content:"";position:fixed;left:0;right:0;top:0;height:56px;z-index:0;

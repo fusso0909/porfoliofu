@@ -1,10 +1,15 @@
 ---
 import { experience } from '../../data/profile';
+import { Image } from 'astro:assets';
+import backdrop from '../../assets/experience-backdrop.png';
 const job = experience[0];
 ---
 
-<section class="slide" id="s3" aria-label="Experience">
-  <div style="display:flex;flex-direction:column;height:100%;justify-content:center">
+<section class="slide exp-slide" id="s3" aria-label="Experience">
+  <div class="exp-bg" aria-hidden="true">
+    <Image class="exp-bg-img" src={backdrop} alt="" widths={[1280, 1920]} sizes="100vw" format="webp" quality={88} loading="eager" decoding="sync" />
+  </div>
+  <div class="exp-body">
     <div class="exp-head rv" style="--d:0">
       <div class="exp-title">
         <div class="eyebrow">03 — Experience</div>

@@ -16,5 +16,8 @@
   .slide .rv{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
   .slide .bar-f{animation:none!important;transform:none!important}
   .bar-row .bar-h{display:none!important}
+  /* full-bleed photo slides never run animations, but make sure the plate prints */
+  .exp-bg-img{opacity:1!important}
+  .exp-bg::after{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
