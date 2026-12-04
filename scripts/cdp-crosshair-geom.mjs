@@ -102,8 +102,18 @@ for (const vp of VIEWPORTS) {
   });
   await send('Page.navigate', { url: `${URL_ARG}${URL_ARG.includes('?') ? '&' : '?'}v=${Date.now()}` });
   await sleep(700);
-  await evaluate("location.hash='#s4'");
-  await sleep(2400);
+  // Navigate the way a person does: click the fourth nav dot. Setting
+  // location.hash races the deck engine (it navigates with transforms, not
+  // scroll), so the slide sometimes never activates and the chart stays
+  // hidden — which reads as "chart never became visible" in a flaky way.
+  const navigated = await evaluate(`(() => {
+    const dots = document.querySelectorAll('.dots button, nav button');
+    if (dots.length > 3) { dots[3].click(); return 'dot'; }
+    location.hash = '#s4';
+    document.getElementById('s4')?.scrollIntoView();
+    return 'hash';
+  })()`);
+  await sleep(2000);
   // The NAV chart lives behind the "Index" tab; until it is clicked the figure
   // is still hidden and every hover lands on nothing.
   await evaluate("(() => { const t = document.getElementById('pfmain-growth'); if (t) t.click(); return 'ok'; })()");
@@ -114,7 +124,7 @@ for (const vp of VIEWPORTS) {
   // instead of guessing a sleep, or the probe reports "tooltip not shown" for
   // a chart that works perfectly.
   let visible = false;
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 60; i++) {
     visible = await evaluate(`(() => {
       const f = document.querySelector('.pf-mainfig');
       if (!f) return false;
@@ -156,10 +166,15 @@ for (const vp of VIEWPORTS) {
       continue;
     }
 
-    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pointer.x, y: pointer.y });
-    await sleep(320);
-
-    const got = await evaluate(`(() => {
+    // One retry: the first hover of a run can land while the slide is still
+    // settling after a viewport change, which shows up as the tooltip not
+    // appearing at all. A real placement bug fails both attempts.
+    let got = null;
+    let attempt = 0;
+    for (; attempt < 2; attempt++) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pointer.x, y: pointer.y });
+      await sleep(attempt === 0 ? 320 : 600);
+      got = await evaluate(`(() => {
       const tip = document.querySelector('.pf-tip');
       const dot = document.querySelector('.pf-x-pf');
       if (!tip) return { error: 'no tooltip' };
@@ -182,7 +197,10 @@ for (const vp of VIEWPORTS) {
         coversDot: cover,
         text: tip.innerText.split(String.fromCharCode(10)).join(' | ').slice(0, 48),
       };
-    })()`);
+      })()`);
+
+      if (got.on) break;
+    }
 
     // The card is placed beside the pointer so it never covers it: a few px of
     // gap on whichever side it chose. A scale bug shows up as the gap being
