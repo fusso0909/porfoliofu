@@ -1,26 +1,47 @@
 ---
+/**
+ * 01 Cover. A claim on the left, the portrait on the right, and one fact a HR
+ * reader needs before anything else: he can start now.
+ *
+ * Two CV links: the one in the current page's language first, the other as a
+ * secondary link — a Vietnamese reader gets the Vietnamese CV without hunting,
+ * and an English reader still gets theirs.
+ */
 import { Image } from 'astro:assets';
 import portrait from '../../assets/portrait.jpg';
 import { person } from '../../data/profile';
 import { withBase } from '../../data/paths';
+import { copyFor, cvFile, uiFor, otherLang, langPath, pick, type Lang } from '../../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = uiFor(lang);
+const c = copyFor(lang);
+const alt = otherLang(lang);
 ---
 
-<section class="slide active" id="s1" aria-label="Cover">
+<section class="slide active" id="s1" aria-label={t.slideNames[0]}>
   <div class="cover-grid">
     <div class="cover-left">
       <h1>
-        <span class="rv" style="--d:0">{person.name}</span>
-        <span class="l2 rv" style="--d:1">{person.role}</span>
+        <span class="rv mask" style="--d:0">{pick(person.name, lang)}</span>
+        <span class="l2 rv mask" style="--d:1">{pick(person.role, lang)}</span>
       </h1>
-      <p class="lede rv" style="--d:2">{person.pitch}</p>
+      <p class="lede rv" style="--d:2">{pick(person.pitch, lang)}</p>
       <div class="actions rv" style="--d:3">
-        <a class="btn btn-solid" href={withBase('files/PhamXuanPhu_CV_2026.pdf')} download>Download CV</a>
-        <a class="btn" href="#s4">See the projects</a>
+        <a class="btn btn-solid" href={withBase(cvFile[lang])} download>{t.cvDownload}</a>
+        <a class="btn btn-alt" href={withBase(cvFile[alt])} download hreflang={alt}>{t.cvOther}</a>
+        <a class="btn btn-ghost" href="#s4">{c.coverCtaProjects}</a>
       </div>
       <div class="cover-meta rv" style="--d:4">
-        <div><a href={`mailto:${person.email}`} target="_top" rel="noopener noreferrer">{person.email}</a></div>
-        <div class="num">{person.phone}</div>
-        <div>{person.location}</div>
+        <div>
+          <a href={`mailto:${person.email}`} target="_top" rel="noopener noreferrer"
+             data-copy={person.email} data-copy-hint={t.copyHint} title={t.copyHint}>{person.email}</a>
+        </div>
+        <div class="num"><a href={`tel:${person.phoneHref}`}>{person.phone}</a></div>
+        <div>{pick(person.location, lang)}</div>
       </div>
     </div>
 
@@ -28,7 +49,7 @@ import { withBase } from '../../data/paths';
       <Image
         class="portrait-img"
         src={portrait}
-        alt={`${person.name} — portrait`}
+        alt={`${pick(person.name, lang)} — ${t.altPortrait}`}
         widths={[386, 530]}
         sizes="560px"
         loading="eager"
@@ -37,7 +58,7 @@ import { withBase } from '../../data/paths';
         format="webp"
       />
       <div class="portrait-cap">
-        <span class="stamp">Open to work<br />from {person.availableFrom}</span>
+        <span class="stamp"><i class="dot" aria-hidden="true"></i>{c.availability}</span>
       </div>
     </div>
   </div>

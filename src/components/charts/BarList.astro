@@ -2,6 +2,10 @@
 /**
  * BarList — one ranked bar list.
  * Used by #s5 (two Granger rows, max 5) and #s6 (twelve demand rows, max 100).
+ *
+ * Rows are already language-resolved by the caller; this component only draws.
+ * `data-count` lets the motion script count the percentage up on first sight;
+ * the text is correct in the HTML either way, so print and no-JS are unaffected.
  */
 export interface BarRow {
   label: string;
@@ -36,7 +40,7 @@ const { rows, max = 100, variant = 'wide', ariaLabel } = Astro.props;
         <span class="bar-t">
           <i class="bar-f" />
         </span>
-        <span class="bar-p">{r.display}</span>
+        <span class="bar-p" data-count={r.display}>{r.display}</span>
         {r.hint ? <span class="bar-h">{r.hint}</span> : null}
       </div>
     ))

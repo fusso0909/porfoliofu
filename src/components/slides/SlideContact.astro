@@ -1,37 +1,52 @@
 ---
+/**
+ * 08 Contact. The email is a mailto: link AND a copy button: a recruitment
+ * inbox on a locked-down machine can copy but not always launch a mail client,
+ * and the Vietnamese version has to work on a phone first.
+ */
 import { person } from '../../data/profile';
 import { withBase } from '../../data/paths';
+import { copyFor, cvFile, uiFor, otherLang, pick, type Lang } from '../../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = uiFor(lang);
+const c = copyFor(lang);
+const alt = otherLang(lang);
 ---
 
-<section class="slide" id="s8" aria-label="Contact">
+<section class="slide" id="s8" aria-label={t.slideNames[7]}>
   <div class="close-wrap">
     <div class="close-l">
-      <div class="eyebrow rv" style="--d:0">08 — Contact</div>
-      <h2 class="rv" style="--d:1">I check the numbers before I believe them.</h2>
-      <p class="lede rv" style="--d:2">
-        Open from {person.availableLong} for manufacturing finance and accounting: cost, planning, internal
-        control. Happy to walk through any project.
-      </p>
+      <div class="eyebrow rv" style="--d:0">{c.contactEyebrow}</div>
+      <h2 class="rv" style="--d:1">{c.contactTitle}</h2>
+      <p class="lede rv" style="--d:2">{c.contactLede}</p>
       <div class="chips rv" style="--d:3">
-        <span class="chip gold">Available 11/2026</span>
-        <span class="chip">Binh Duong · HCMC</span>
-        <span class="chip">Full-time</span>
+        <span class="chip gold">{c.availability}</span>
+        <span class="chip">{c.contactChipWhere}</span>
+        <span class="chip">{c.contactChipType}</span>
       </div>
     </div>
 
     <div class="close-r">
       <div class="contact rv" style="--d:2">
-        <a href={`mailto:${person.email}`} target="_top" rel="noopener noreferrer">
-          <span>Email</span><span>{person.email}</span>
+        <a href={`mailto:${person.email}`} target="_top" rel="noopener noreferrer"
+           data-copy={person.email} data-copy-hint={t.copyHint} title={t.copyHint}>
+          <span>{c.contactEmail}</span><span>{person.email}</span>
         </a>
-        <div><span>Phone</span><span class="num">{person.phone}</span></div>
-        <div><span>Location</span><span>{person.location}</span></div>
-        <a href={withBase('files/PhamXuanPhu_CV_2026.pdf')} download class="cv-dl">
-          <span>CV</span><span>Download PDF <em aria-hidden="true">↓</em></span>
+        <div><span>{c.contactPhone}</span><span class="num"><a href={`tel:${person.phoneHref}`}>{person.phone}</a></span></div>
+        <div><span>{c.contactLocation}</span><span>{pick(person.location, lang)}</span></div>
+        <a href={withBase(cvFile[lang])} download class="cv-dl">
+          <span>{c.contactCv}</span><span>{t.cvDownload} <em aria-hidden="true">↓</em></span>
+        </a>
+        <a href={withBase(cvFile[alt])} download class="cv-alt" hreflang={alt}>
+          <span></span><span>{t.cvOther} <em aria-hidden="true">↓</em></span>
         </a>
       </div>
       <div class="close-note rv" style="--d:3">
-        <p class="tiny">Built from my CV, two projects and 268 job ads.</p>
+        <p class="tiny">{c.contactNote}</p>
       </div>
     </div>
   </div>

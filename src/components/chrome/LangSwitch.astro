@@ -1,0 +1,23 @@
+---
+/**
+ * The VI/EN control. It is a link, not a toggle: each language is a real page
+ * with its own URL, so a recruiter can send the Vietnamese one and a crawler
+ * can index both. The slug of the page you are on is carried across, and the
+ * `#sN` slide stays put so the two versions open on the same slide.
+ */
+import { uiFor, otherLang, langPath, ui, type Lang } from '../../data/i18n';
+import { withBase } from '../../data/paths';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = uiFor(lang);
+const target = otherLang(lang);
+const href = withBase(langPath(target));
+---
+
+<a class="langsw" id="langsw" href={href} hreflang={target} lang={target}
+   aria-label={t.langSwitchTitle} title={t.langSwitchTitle}>
+  <b>{t.langSwitch}</b>
+</a>

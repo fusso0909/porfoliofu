@@ -11,7 +11,6 @@
  */
 import '../styles/tokens.css';
 import '../styles/global.css';
-import { ACTIVE } from '../data/i18n';
 import { withBase } from '../data/paths';
 
 import '../styles/case.css';
@@ -19,12 +18,12 @@ import '../styles/case.css';
 interface Props {
   title: string;
   description: string;
+  lang?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, lang = 'en' } = Astro.props;
 const site = Astro.site ?? new URL('https://porfoliofu.vercel.app');
 const canonical = new URL(Astro.url.pathname, site);
 const og = new URL(withBase('og-cover.png'), site);
-const t = ACTIVE;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -72,7 +71,7 @@ const jsonLd = {
       rel="stylesheet"
     />
   </head>
-  <body class="case-body" data-brand={t.brand.mark}>
+  <body class="case-body">
     <slot />
   </body>
 </html>

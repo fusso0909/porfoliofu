@@ -1,40 +1,55 @@
 ---
 import { credentials, factsForSlide02, targetRoles } from '../../data/profile';
+import { copyFor, pick, type Lang } from '../../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = copyFor(lang);
+
+/** The fact rows carry a `key`; their label lives in the copy dictionary. */
+const factLabel = (key: string): string => {
+  if (key === 'education') return c.factEducation;
+  if (key === 'recent') return c.factRecent;
+  if (key === 'languages') return c.factLanguages;
+  return c.factAvailability;
+};
 ---
 
-<section class="slide" id="s2" aria-label="Profile">
+<section class="slide" id="s2" aria-label={c.profileEyebrow}>
   <div class="two">
     <div class="p-left">
       <div class="p-head">
-        <div class="eyebrow rv" style="--d:0">02 — Profile</div>
-        <h2 class="rv" style="--d:1">Graduate. Analyst in progress.</h2>
+        <div class="eyebrow rv" style="--d:0">{c.profileEyebrow}</div>
+        <h2 class="rv" style="--d:1">{c.profileTitle}</h2>
       </div>
 
       <div class="quote rv" style="--d:2">
-        Correct data first, then the story. I would rather flag a suspicious series than chart it.
+        {c.profileQuote}
       </div>
 
       <div class="target rv" style="--d:3">
-        <div class="tiny">Roles I am targeting</div>
-        <p class="small" style="color:var(--fg)">{targetRoles}</p>
+        <div class="tiny">{c.profileTargetLabel}</div>
+        <p class="small" style="color:var(--fg)">{pick(targetRoles, lang)}</p>
       </div>
     </div>
 
     <div class="p-right">
-      <dl class="stats rv" style="--d:2">
-        {credentials.map((c) => (
+      <dl class="stats rv" style="--d:2" aria-label={c.profileStatsLabel}>
+        {credentials.map((row) => (
           <div>
-            <dt class="num">{c.v}</dt>
-            <dd>{c.l}</dd>
+            <dt class="num">{pick(row.v, lang)}</dt>
+            <dd>{pick(row.l, lang)}</dd>
           </div>
         ))}
       </dl>
 
-      <dl class="facts rv" style="--d:3">
+      <dl class="facts rv" style="--d:3" aria-label={c.profileFactsLabel}>
         {factsForSlide02.map((row) => (
           <div>
-            <dt>{row.dt}</dt>
-            <dd set:html={row.dd} />
+            <dt>{factLabel(row.key)}</dt>
+            <dd set:html={pick(row.dd, lang)} />
           </div>
         ))}
       </dl>

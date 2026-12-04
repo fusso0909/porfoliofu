@@ -1,30 +1,37 @@
 ---
 import { demandRows, sample, entryPoint } from '../../data/binhduong-market';
 import BarList, { type BarRow } from '../charts/BarList.astro';
+import { copyFor, pick, type Lang } from '../../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = copyFor(lang);
 
 // Built here, not in the data file: the data file holds evidence, this is a
 // view model. No arithmetic — `pct` is already the transcribed percentage.
 const demandBars: BarRow[] = demandRows.map((r) => ({
-  label: r.label,
+  label: pick(r.label, lang),
   value: r.pct,
   display: `${r.pct}%`,
   hot: r.hot,
-  hint: `of ${sample.primarySample} coded ads`,
+  hint: `${c.bdBarHint}`,
 }));
 
 const funnel = [
-  { v: '268', l: 'ads read' },
-  { v: String(entryPoint.ofSample), l: 'finance and planning' },
-  { v: String(entryPoint.noExperienceAds), l: 'need no experience' },
+  { v: '268', l: c.bdFunnel[0] },
+  { v: String(entryPoint.ofSample), l: c.bdFunnel[1] },
+  { v: String(entryPoint.noExperienceAds), l: c.bdFunnel[2] },
 ];
 ---
 
-<section class="slide" id="s6" aria-label="Binh Duong">
+<section class="slide" id="s6" aria-label={c.bdEyebrow}>
   <div class="fit">
     <div class="fit-l">
       <div>
-        <div class="eyebrow rv" style="--d:0">06 — Why Binh Duong</div>
-        <h2 class="rv" style="--d:1">I read what the plants are hiring for.</h2>
+        <div class="eyebrow rv" style="--d:0">{c.bdEyebrow}</div>
+        <h2 class="rv" style="--d:1">{c.bdTitle}</h2>
       </div>
 
       <div class="funnel rv" style="--d:2">
@@ -32,32 +39,29 @@ const funnel = [
           <>
             {i ? <span class="arrow" aria-hidden="true">→</span> : null}
             <div class="fstep">
-              <b class="num">{f.v}</b>
+              <b class="num" data-count={f.v}>{f.v}</b>
               <span>{f.l}</span>
             </div>
           </>
         ))}
       </div>
 
-      <p class="small rv" style="--d:3;color:var(--fg)">
-        The zone hires people who close a month on an ERP and cost a production order. I am targeting
-        junior accounting and cost-assistant roles.
-      </p>
+      <p class="small rv" style="--d:3;color:var(--fg)">{c.bdPara}</p>
 
       <div class="fit-block rv" style="--d:4">
-        <div class="fh">Where I am honest</div>
+        <div class="fh">{c.bdHonest}</div>
         <div class="learn">
           <div>
-            <em class="ok">Solid</em>
-            <span><b>Excel and document control.</b> Excel is the second most-requested skill on the list at <b>68%</b>.</span>
+            <em class="ok">{c.bdSolid}</em>
+            <span>{c.bdSolidText}</span>
           </div>
           <div>
-            <em class="no">No</em>
-            <span><b>No ERP hands-on, no VAT filing, no plant costing yet.</b></span>
+            <em class="no">{c.bdNo}</em>
+            <span>{c.bdNoText}</span>
           </div>
           <div>
-            <em class="now">Now</em>
-            <span><b>Studying</b> MISA / FAST and ERP cost flows.</span>
+            <em class="now">{c.bdNow}</em>
+            <span>{c.bdNowText}</span>
           </div>
         </div>
       </div>
@@ -66,16 +70,16 @@ const funnel = [
     <div class="fit-r">
       <div class="demo rv" style="--d:2">
         <div class="demo-h">
-          <span>What Binh Duong employers ask for</span><span></span><span class="num">/ {sample.primarySample}</span>
+          <span>{c.bdDemoHead}</span><span></span><span class="num">/ {sample.primarySample}</span>
         </div>
         <BarList
           rows={demandBars}
           max={100}
           variant="dense"
-          ariaLabel={`Share of ${sample.primarySample} Binh Duong finance ads asking for each skill`}
+          ariaLabel={c.bdBarAria}
         />
         <div class="demo-foot">
-          {sample.primarySample} ads, CareerViet Binh Duong, {sample.scrapedOn}. Shares add up past 100%.
+          {sample.primarySample} {c.bdDemoFoot.replace('{date}', pick(sample.scrapedOn, lang))}
         </div>
       </div>
     </div>

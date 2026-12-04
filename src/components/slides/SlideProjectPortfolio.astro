@@ -1,40 +1,53 @@
 ---
 import { portfolioProject as p } from '../../data/projects';
 import PortfolioMini from '../charts/PortfolioMini.astro';
+import { copyFor, pick, type Lang } from '../../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = copyFor(lang);
+/** Map a line's `k` key onto the copy dictionary's label for that line. */
+const lineLabel = (k: string): string =>
+  k === 'did' ? c.projDid : k === 'found' ? c.projFound : c.projWhy;
 ---
 
-<section class="slide" id="s4" aria-label="Project 1">
+<section class="slide" id="s4" aria-label={pick(p.kicker, lang)}>
   <div class="proj">
     <div class="proj-l">
-      <div class="proj-index rv" style="--d:0"><b class="num">{p.index}</b><span>{p.kicker}</span></div>
-      <h2 class="rv" style="--d:1">{p.title}</h2>
-      <p class="sub rv" style="--d:2">{p.sub}</p>
+      <div class="proj-index rv" style="--d:0"><b class="num">{p.index}</b><span>{pick(p.kicker, lang)}</span></div>
+      <h2 class="rv" style="--d:1">{pick(p.title, lang)}</h2>
+      <p class="sub rv" style="--d:2">{pick(p.sub, lang)}</p>
 
       <dl class="figs rv" style="--d:3">
         {p.figures.map((f) => (
           <div>
-            <dt class="num">{f.v}</dt>
-            <dd>{f.l}{f.alt ? <em> · {f.alt}</em> : null}</dd>
+            <dt class="num" data-count={f.v}>{f.v}</dt>
+            <dd>
+              {pick(f.l, lang)}
+              {f.alt ? <em> · {pick(f.alt, lang)}</em> : null}
+            </dd>
           </div>
         ))}
       </dl>
 
       <dl class="lines rv" style="--d:4">
         {p.lines.map((l) => (
-          <div><dt>{l.k}</dt><dd>{l.t}</dd></div>
+          <div><dt>{lineLabel(l.k)}</dt><dd>{pick(l.t, lang)}</dd></div>
         ))}
       </dl>
 
       <div class="proj-foot rv" style="--d:5">
-        <p class="tiny">{p.role}</p>
+        <p class="tiny">{pick(p.role, lang)}</p>
         <div class="chips">
-          {p.chips.map((c) => <span class="chip">{c}</span>)}
+          {p.chips.map((chip) => <span class="chip">{chip}</span>)}
         </div>
       </div>
     </div>
 
     <div class="proj-r rv" style="--d:2">
-      <PortfolioMini />
+      <PortfolioMini lang={lang} />
     </div>
   </div>
 </section>

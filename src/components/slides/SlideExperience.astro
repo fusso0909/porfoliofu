@@ -1,44 +1,67 @@
 ---
+/**
+ * 03 Experience.
+ *
+ * The headline used to read "Three months on a bank floor" — too close to a
+ * factory-floor claim for a HR reader who has actually stood on one. What is
+ * true is narrower and more useful: document and data work inside a branch.
+ * The document-discipline argument survives; the boast does not.
+ */
 import { experience } from '../../data/profile';
+import { copyFor, pick, type Lang } from '../../data/i18n';
 import { Image } from 'astro:assets';
 import backdrop from '../../assets/experience-backdrop.png';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
 const job = experience[0];
+const c = copyFor(lang);
 ---
 
-<section class="slide exp-slide" id="s3" aria-label="Experience">
+<section class="slide exp-slide" id="s3" aria-label={c.expEyebrow}>
   <div class="exp-bg" aria-hidden="true">
     <Image class="exp-bg-img" src={backdrop} alt="" widths={[1280, 1920]} sizes="100vw" format="webp" quality={88} loading="eager" decoding="sync" />
   </div>
   <div class="exp-body">
     <div class="exp-head rv" style="--d:0">
       <div class="exp-title">
-        <div class="eyebrow">03 — Experience</div>
-        <h2>Three months on a bank floor.</h2>
-        <p class="sub">{job.role} · {job.employer}, {job.unit} · {job.window}</p>
+        <div class="eyebrow">{c.expEyebrow}</div>
+        <h2>{c.expTitle}</h2>
+        <p class="sub">
+          <span class="exp-meta">
+            {pick(job.employer, lang)} · {pick(job.unit, lang)}{' '}
+            <em>{job.window}</em>
+          </span>
+          <span class="exp-meta-sub">{pick(job.role, lang)}</span>
+        </p>
       </div>
     </div>
 
     <div class="duo">
       <div class="blk rv" style="--d:1">
-        <div class="tiny">What I did</div>
+        <div class="tiny">{c.expDid}</div>
         <ul class="bul">
-          {job.did.map((line) => <li set:html={line} />)}
+          {pick(job.did, lang).map((line, i) => (
+            <li class="rv" style={`--d:${i + 2}`} set:html={line} />
+          ))}
         </ul>
       </div>
 
       <div class="blk rv" style="--d:2">
-        <div class="tiny">What it taught me</div>
+        <div class="tiny">{c.expTaught}</div>
         <div class="learn">
-          {job.taught.map((row) => (
-            <div class="learn-row">
+          {pick(job.taught, lang).map((row, i) => (
+            <div class="learn-row rv" style={`--d:${i + 3}`}>
               <span class="k">{row.label}</span>
               <span class="t">{row.text}</span>
             </div>
           ))}
         </div>
-        <div class="next">
-          <span class="k">Next step</span>
-          <span class="t">{job.next}</span>
+        <div class="next rv" style="--d:6">
+          <span class="k">{c.expNext}</span>
+          <span class="t">{pick(job.next, lang)}</span>
         </div>
       </div>
     </div>

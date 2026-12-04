@@ -1,23 +1,30 @@
 ---
 import { capabilities } from '../../data/projects';
 import { languages, tools, studying, coursework } from '../../data/profile';
+import { copyFor, pick, type Lang } from '../../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = copyFor(lang);
 ---
 
-<section class="slide" id="s7" aria-label="Capabilities">
+<section class="slide" id="s7" aria-label={c.capEyebrow}>
   <div class="skills-grid">
     <div>
       <div class="sk-h rv" style="--d:0">
-        <div class="eyebrow">07 — Capabilities</div>
-        <h2>What I bring to a desk.</h2>
+        <div class="eyebrow">{c.capEyebrow}</div>
+        <h2>{c.capTitle}</h2>
       </div>
       <div class="cap-list">
-        {capabilities.map((c, i) => (
+        {capabilities.map((cap, i) => (
           <div class="cap rv" style={`--d:${i + 1}`}>
             <div class="cap-b">
-              <h3>{c.title}</h3>
-              <p>{c.body}</p>
+              <h3>{pick(cap.title, lang)}</h3>
+              <p>{pick(cap.body, lang)}</p>
             </div>
-            <span class={`tag${c.core ? ' core' : ''}`}>{c.tag}</span>
+            <span class={`tag${cap.core ? ' core' : ''}`}>{pick(cap.tag, lang)}</span>
           </div>
         ))}
       </div>
@@ -25,23 +32,23 @@ import { languages, tools, studying, coursework } from '../../data/profile';
 
     <div class="side-panel">
       <div class="rv" style="--d:2">
-        <div class="panel-h">Languages</div>
+        <div class="panel-h">{c.capLanguages}</div>
         <div class="lang">
           {languages.map((l) => (
-            <div><span>{l.name}</span><em>{l.level}</em></div>
+            <div><span>{pick(l.name, lang)}</span><em>{pick(l.level, lang)}</em></div>
           ))}
         </div>
       </div>
       <div class="rv" style="--d:3">
-        <div class="panel-h">Tools</div>
+        <div class="panel-h">{c.capTools}</div>
         <div class="tools">
-          {tools.map((t) => <span>{t}</span>)}
+          {tools.map((tool) => <span>{tool}</span>)}
         </div>
-        <div class="panel-note">Studying: {studying}</div>
+        <div class="panel-note">{c.capStudying}: {pick(studying, lang)}</div>
       </div>
       <div class="rv" style="--d:4">
-        <div class="panel-h">Coursework</div>
-        <div class="small">{coursework.join(' · ')}</div>
+        <div class="panel-h">{c.capCoursework}</div>
+        <div class="small">{pick(coursework, lang).join(' · ')}</div>
       </div>
     </div>
   </div>

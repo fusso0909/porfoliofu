@@ -1,50 +1,60 @@
 ---
 import { vn30Project as p } from '../../data/projects';
 import BarList, { type BarRow } from '../charts/BarList.astro';
+import { copyFor, pick, type Lang } from '../../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = copyFor(lang);
 
 const grangerBars: BarRow[] = p.granger.rows.map((r) => ({
-  label: r.label,
+  label: pick(r.label, lang),
   value: r.value,
   display: `${r.value} / ${r.of}`,
-  hint: r.sub,
+  hint: pick(r.sub, lang),
   hot: r.yes,
 }));
+
+const lineLabel = (k: string): string =>
+  k === 'did' ? c.projDid : k === 'found' ? c.projFound : c.projFlagged;
 ---
 
-<section class="slide" id="s5" aria-label="Project 2">
+<section class="slide" id="s5" aria-label={pick(p.kicker, lang)}>
   <div class="proj">
     <div class="proj-l">
-      <div class="proj-index rv" style="--d:0"><b class="num">{p.index}</b><span>{p.kicker}</span></div>
-      <h2 class="rv" style="--d:1">{p.title}</h2>
-      <p class="sub rv" style="--d:2">{p.sub}</p>
+      <div class="proj-index rv" style="--d:0"><b class="num">{p.index}</b><span>{pick(p.kicker, lang)}</span></div>
+      <h2 class="rv" style="--d:1">{pick(p.title, lang)}</h2>
+      <p class="sub rv" style="--d:2">{pick(p.sub, lang)}</p>
 
       <dl class="figs rv" style="--d:3">
         {p.figures.map((f) => (
           <div>
-            <dt class="num">{f.v}</dt>
-            <dd>{f.l}</dd>
+            <dt class="num" data-count={f.v}>{f.v}</dt>
+            <dd>{pick(f.l, lang)}</dd>
           </div>
         ))}
       </dl>
 
       <dl class="lines rv" style="--d:4">
         {p.lines.map((l) => (
-          <div><dt>{l.k}</dt><dd>{l.t}</dd></div>
+          <div><dt>{lineLabel(l.k)}</dt><dd>{pick(l.t, lang)}</dd></div>
         ))}
       </dl>
 
       <div class="proj-foot rv" style="--d:5">
         <div class="chips">
-          {p.chips.map((c) => <span class="chip">{c}</span>)}
+          {p.chips.map((chip) => <span class="chip">{chip}</span>)}
         </div>
       </div>
     </div>
 
     <div class="proj-r rv" style="--d:2">
       <div class="granger">
-        <div class="gr-h">{p.granger.heading}</div>
-        <BarList rows={grangerBars} max={5} variant="wide" ariaLabel={p.granger.heading} />
-        <div class="gr-note">{p.granger.note}</div>
+        <div class="gr-h">{pick(p.granger.heading, lang)}</div>
+        <BarList rows={grangerBars} max={5} variant="wide" ariaLabel={pick(p.granger.heading, lang)} />
+        <div class="gr-note">{pick(p.granger.note, lang)}</div>
       </div>
     </div>
   </div>

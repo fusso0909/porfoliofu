@@ -1,11 +1,15 @@
 ---
-import { ACTIVE } from '../../data/i18n';
-const t = ACTIVE;
+import { uiFor, type Lang } from '../../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const t = uiFor(Astro.props.lang);
 const total = t.slideNames.length;
 ---
 
 <div class="pager">
-  <button type="button" class="nav-btn" id="btnPrev" aria-label={t.pager.prev}>&#8249;</button>
+  <button type="button" class="nav-btn" id="btnPrev" aria-label={t.prev}>&#8249;</button>
   <b class="num" id="pg">01</b><s></s><span class="num" id="pgt">{String(total).padStart(2, '0')}</span>
-  <button type="button" class="nav-btn" id="btnNext" aria-label={t.pager.next}>&#8250;</button>
+  <button type="button" class="nav-btn" id="btnNext" aria-label={t.next}>&#8250;</button>
 </div>

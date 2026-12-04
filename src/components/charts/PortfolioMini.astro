@@ -7,16 +7,32 @@
  * VN-Index growth line, plus a compact weekly strip. The full five-chart grid,
  * ten KPI tiles and the reconciliation table belong to tier 2.
  *
- * Zero JavaScript: every view is a hidden radio plus `:checked ~`, so it works
- * before hydration, in print, and in read mode.
+ * Zero JavaScript for the view switching: every view is a hidden radio plus
+ * `:checked ~`, so it works before hydration, in print, and in read mode.
  *
- * All figures come from src/data/portfolio-dashboard.ts.
+ * The stage labels, tooltips and the crosshair text come from the copy
+ * dictionary; every number comes from src/data/portfolio-dashboard.ts.
  */
 import { stocks, sessions, weeks, headline, STAGES, TICKERS } from '../../data/portfolio-dashboard';
 import { withBase } from '../../data/paths';
+import { copyFor, uiFor, pick, type Lang } from '../../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = copyFor(lang);
+const t = uiFor(lang);
 
 const fmtPct = (v: number, d = 2) => (v * 100).toFixed(d) + '%';
 const fmtSharpe = (v: number) => v.toFixed(4);
+
+/* Stage names stay Latin in both languages — they are the workbook's own words. */
+const stageLong = (key: string): string => {
+  if (key === 'base') return lang === 'vi' ? 'Như đang nắm giữ — trước Solver' : 'As held — before the Solver';
+  if (key === 'solver') return lang === 'vi' ? 'Cùng cửa sổ, tỷ trọng tối ưu' : 'Same window, weights optimised';
+  return lang === 'vi' ? 'Tái cân, không tối ưu trên đó' : 'Rebalanced, never optimised on';
+};
 
 /* ── Chart A: weight vs risk.
    The viewBox is deliberately narrow (620 units for a ~1000px panel): SVG text
@@ -35,7 +51,8 @@ const ay = (pct: number) => APT + AIH - (pct / pctMax) * AIH;
 const gridPct = [0, 15, 30, 45, 60];
 
 /* ── Chart B: NAV / VN-Index growth, same box so the tab swap keeps the
-   panel height stable. */
+   panel height stable. Geometry is shared with the motion script through
+   `data-*` attributes so the crosshair never re-derives a scale. */
 const pf = sessions.map((s) => s.pf);
 const vn = sessions.map((s) => s.vn);
 const yMin = 95, yMax = 120;
@@ -49,6 +66,12 @@ const dateMarks = [0, 10, 21, 31, 41].map((i) => ({
   anchor: i === 0 ? 'start' : i === 41 ? 'end' : 'middle',
 }));
 
+/* Points as a flat list, for the crosshair to snap to. */
+const growthPoints = sessions.map((s, i) => ({
+  x: +bx(i).toFixed(2), y: +by(s.pf).toFixed(2), y2: +by(s.vn).toFixed(2),
+  d: s.d, nav: s.nav, pf: s.pf, vn: s.vn,
+}));
+
 /* ── Weekly strip: 900×132. */
 const WW = 900, WH = 132, WPL = 44, WPR = 16, WPT = 14, WPB = 26;
 const WIW = WW - WPL - WPR, WIH = WH - WPT - WPB;
@@ -57,16 +80,85 @@ const wy = (v: number) => WPT + WIH - ((v - cumMin) / (cumMax - cumMin)) * WIH;
 const wstep = WIW / weeks.length;
 const wcx = (i: number) => WPL + wstep * i + wstep / 2;
 const wline = weeks.map((k, i) => `${i ? 'L' : 'M'}${wcx(i).toFixed(1)} ${wy(k.cum).toFixed(1)}`).join(' ');
+
+/* Copy for the widget. */
+const L = lang === 'vi'
+  ? {
+      title: 'Danh mục & rủi ro',
+      meta: '5 cổ phiếu · Rf = 0 · 41 phiên',
+      stageGroup: 'Giai đoạn',
+      filterGroup: 'Lọc theo mã',
+      all: 'Tất cả',
+      riskTab: 'Tỷ trọng và rủi ro',
+      growthTab: 'NAV và VN-Index',
+      subRisk: 'giai đoạn 1 · 25/20/15/25/15%',
+      subGrowth: 'quy về 100 · 20/03 – 21/05/2026',
+      lgCapital: 'vốn',
+      lgRisk: 'rủi ro',
+      lgPortfolio: 'danh mục',
+      lgIndex: 'VN-Index',
+      cumTab: 'Luỹ kế',
+      wkTab: 'Từng tuần',
+      wkMeta: '9 tuần · điểm chỉ số',
+      kpiSharpe: 'Sharpe',
+      kpiSigma: 'σ ngày',
+      kpiEr: 'E(R) / ngày',
+      kpiN: 'phiên',
+      claimCapital: 'vốn nằm ở HAC chỉ gánh',
+      claimRisk: 'rủi ro',
+      open: 'Xem toàn bộ dashboard →',
+      svgRisk: "Tỷ trọng vốn và tỷ trọng rủi ro của từng mã",
+      svgGrowth: 'Danh mục so với VN-Index, quy về 100',
+      svgWeek: 'Lợi nhuận luỹ kế của danh mục theo tuần',
+      warnHac: 'rủi ro từ 15% vốn · 3,45×',
+      warnIct: 'vốn · 4,50% rủi ro · 73,35% sau tái cân',
+      hover: 'Rê lên biểu đồ để xem từng phiên',
+      pf: 'chỉ số',
+      vn: 'VN-Index',
+    }
+  : {
+      title: 'Portfolio & risk',
+      meta: '5 stocks · Rf = 0 · 41 sessions',
+      stageGroup: 'Stage',
+      filterGroup: 'Filter by stock',
+      all: 'All',
+      riskTab: 'Weight vs risk',
+      growthTab: 'NAV vs VN-Index',
+      subRisk: 'stage 1 · 25/20/15/25/15%',
+      subGrowth: 'rebased to 100 · 20/03 – 21/05/2026',
+      lgCapital: 'capital',
+      lgRisk: 'risk',
+      lgPortfolio: 'portfolio',
+      lgIndex: 'VN-Index',
+      cumTab: 'Cumulative',
+      wkTab: 'Per week',
+      wkMeta: '9 weeks · index points',
+      kpiSharpe: 'Sharpe',
+      kpiSigma: 'σ daily',
+      kpiEr: 'E(R) / day',
+      kpiN: 'sessions',
+      claimCapital: 'of capital in HAC carried',
+      claimRisk: 'of the risk',
+      open: 'Full dashboard →',
+      svgRisk: "Each stock's share of capital against its share of portfolio risk",
+      svgGrowth: 'Portfolio against the VN-Index, rebased to 100',
+      svgWeek: 'Cumulative portfolio return by week',
+      warnHac: 'of risk from 15% of capital · 3.45×',
+      warnIct: 'of capital · 4.50% of risk · 73.35% after rebalance',
+      hover: 'Hover the chart to read any session',
+      pf: 'index',
+      vn: 'VN-Index',
+    };
 ---
 
-<div class="pfmini" aria-label="Portfolio dashboard">
+<div class="pfmini" aria-label={L.title}>
   <!-- controls first: everything else is a later sibling -->
   <input type="radio" name="pf-stage" id="pfstage-base" checked />
   <input type="radio" name="pf-stage" id="pfstage-solver" />
   <input type="radio" name="pf-stage" id="pfstage-holdout" />
 
   <input type="radio" name="pf-tick" id="pftick-all" checked />
-  {TICKERS.map((t) => <input type="radio" name="pf-tick" id={`pftick-${t}`} />)}
+  {TICKERS.map((tk) => <input type="radio" name="pf-tick" id={`pftick-${tk}`} />)}
 
   <input type="radio" name="pf-main" id="pfmain-risk" checked />
   <input type="radio" name="pf-main" id="pfmain-growth" />
@@ -76,38 +168,39 @@ const wline = weeks.map((k, i) => `${i ? 'L' : 'M'}${wcx(i).toFixed(1)} ${wy(k.c
 
   <div class="pf-head">
     <div class="pf-title">
-      <b>Portfolio &amp; risk</b>
-      <span>5 stocks · Rf = 0 · 41 sessions</span>
+      <b>{L.title}</b>
+      <span>{L.meta}</span>
     </div>
-    <div class="pf-stages" role="group" aria-label="Stage">
+    <div class="pf-stages" role="group" aria-label={L.stageGroup}>
       {STAGES.map((s) => (
-        <label for={`pfstage-${s.key}`} class="pf-seg" title={`${s.long} — ${s.window}, n=${s.n}`}>
+        <label for={`pfstage-${s.key}`} class="pf-seg" title={`${stageLong(s.key)} — ${s.window}, n=${s.n}`}>
           <span>{s.label}</span>
         </label>
       ))}
     </div>
   </div>
 
-  <!-- KPI strip: one panel per stage -->
+  <!-- KPI strip: one panel per stage. The stage switch is what animates:
+       every value carries its own number, and the script counts between them. -->
   <div class="pf-kpis">
     {STAGES.map((s) => (
       <div class={`pf-kpi is-${s.key}`}>
-        <div><b>{fmtSharpe(s.sharpe)}</b><span>Sharpe</span></div>
-        <div><b>{fmtPct(s.sigma)}</b><span>σ daily</span></div>
-        <div><b>{fmtPct(s.er, 3)}</b><span>E(R) / day</span></div>
-        <div><b>{s.n}</b><span>sessions</span></div>
+        <div><b data-count={fmtSharpe(s.sharpe)}>{fmtSharpe(s.sharpe)}</b><span>{L.kpiSharpe}</span></div>
+        <div><b data-count={fmtPct(s.sigma)}>{fmtPct(s.sigma)}</b><span>{L.kpiSigma}</span></div>
+        <div><b data-count={fmtPct(s.er, 3)}>{fmtPct(s.er, 3)}</b><span>{L.kpiEr}</span></div>
+        <div><b data-count={String(s.n)}>{s.n}</b><span>{L.kpiN}</span></div>
       </div>
     ))}
   </div>
 
-  <div class="pf-filters" role="group" aria-label="Filter by stock">
-    <label for="pftick-all" class="pf-chip pf-f-all">All</label>
-    {TICKERS.map((t) => <label for={`pftick-${t}`} class={`pf-chip pf-f-${t}`}>{t}</label>)}
+  <div class="pf-filters" role="group" aria-label={L.filterGroup}>
+    <label for="pftick-all" class="pf-chip pf-f-all">{L.all}</label>
+    {TICKERS.map((tk) => <label for={`pftick-${tk}`} class={`pf-chip pf-f-${tk}`}>{tk}</label>)}
     <span class="pf-warn pf-warn-HAC">
-      <b>51.76%</b> of risk from 15% of capital · 3.45×
+      <b>51.76%</b> {L.warnHac}
     </span>
     <span class="pf-warn pf-warn-ICT">
-      25% of capital · <b>4.50%</b> of risk · 73.35% after rebalance
+      25% {L.warnIct}
     </span>
   </div>
 
@@ -115,77 +208,90 @@ const wline = weeks.map((k, i) => `${i ? 'L' : 'M'}${wcx(i).toFixed(1)} ${wy(k.c
   <figure class="pf-mainfig">
     <figcaption class="pf-cap">
       <span class="pf-maintabs">
-        <label for="pfmain-risk">Weight vs risk</label>
-        <label for="pfmain-growth">NAV vs VN-Index</label>
+        <label for="pfmain-risk">{L.riskTab}</label>
+        <label for="pfmain-growth">{L.growthTab}</label>
       </span>
-      <span class="pf-cap-sub pf-sub-risk">stage 1 · 25/20/15/25/15%</span>
-      <span class="pf-cap-sub pf-sub-growth">rebased to 100 · 20/03 – 21/05/2026</span>
+      <span class="pf-cap-sub pf-sub-risk">{L.subRisk}</span>
+      <span class="pf-cap-sub pf-sub-growth">{L.subGrowth}</span>
       <span class="pf-legend pf-legend-risk">
-        <i class="lg-w"></i>capital <i class="lg-r"></i>risk
+        <i class="lg-w"></i>{L.lgCapital} <i class="lg-r"></i>{L.lgRisk}
       </span>
       <span class="pf-legend pf-legend-growth">
-        <i class="lg-pf"></i>portfolio <i class="lg-vn"></i>VN-Index
+        <i class="lg-pf"></i>{L.lgPortfolio} <i class="lg-vn"></i>{L.lgIndex}
       </span>
     </figcaption>
 
     <!-- ── A. weight vs risk ── -->
-    <svg class="pf-svg pf-view-risk" viewBox={`0 0 ${AW} ${AH}`} role="img"
-         aria-label="Each stock's share of capital against its share of portfolio risk">
-      {gridPct.map((p) => (
-        <g class="pf-grid">
-          <line x1={APL} x2={AW - APR} y1={ay(p)} y2={ay(p)} />
-          <text font-size={A_LABEL} x={APL - 10} y={ay(p) + 5} text-anchor="end">{p}%</text>
-        </g>
-      ))}
-      {stocks.map((s, i) => {
-        const cx = APL + bandW * i + bandW / 2;
-        const wpct = s.weight * 100, rpct = s.risk * 100;
-        // Labels sit clear of the 15% gridline band: a fixed 10-unit offset put
-        // the "25" and "20" labels right on the 30% and 15% rules.
-        const off = 18;
-        return (
-          <g class={`pf-bar pf-b-${s.t}`}>
-            <rect class="pf-w" x={cx - 52} y={ay(wpct)} width="46" height={APT + AIH - ay(wpct)} />
-            <rect class="pf-r" x={cx + 6} y={ay(rpct)} width="46" height={APT + AIH - ay(rpct)} />
-            <text class="pf-val pf-val-w" font-size={A_LABEL} x={cx - 29} y={ay(wpct) - off} text-anchor="middle">{wpct.toFixed(0)}%</text>
-            <text class="pf-val pf-val-r" font-size={A_LABEL} x={cx + 29} y={ay(rpct) - off} text-anchor="middle">{rpct.toFixed(1)}%</text>
-            <text class="pf-tick" font-size={A_LABEL} x={cx} y={AH - 12} text-anchor="middle">{s.t}</text>
+    <div class="pf-plot">
+      <svg class="pf-svg pf-view-risk" viewBox={`0 0 ${AW} ${AH}`} role="img" aria-label={L.svgRisk}>
+        {gridPct.map((pc) => (
+          <g class="pf-grid">
+            <line x1={APL} x2={AW - APR} y1={ay(pc)} y2={ay(pc)} />
+            <text font-size={A_LABEL} x={APL - 10} y={ay(pc) + 5} text-anchor="end">{pc}%</text>
           </g>
-        );
-      })}
-    </svg>
+        ))}
+        {stocks.map((s, i) => {
+          const cx = APL + bandW * i + bandW / 2;
+          const wpct = s.weight * 100, rpct = s.risk * 100;
+          // Labels sit clear of the 15% gridline band: a fixed 10-unit offset put
+          // the "25" and "20" labels right on the 30% and 15% rules.
+          const off = 18;
+          return (
+            <g class={`pf-bar pf-b-${s.t}`}>
+              <rect class="pf-w" x={cx - 52} y={ay(wpct)} width="46" height={APT + AIH - ay(wpct)} data-h={APT + AIH - ay(wpct)} />
+              <rect class="pf-r" x={cx + 6} y={ay(rpct)} width="46" height={APT + AIH - ay(rpct)} data-h={APT + AIH - ay(rpct)} />
+              <text class="pf-val pf-val-w" font-size={A_LABEL} x={cx - 29} y={ay(wpct) - off} text-anchor="middle">{wpct.toFixed(0)}%</text>
+              <text class="pf-val pf-val-r" font-size={A_LABEL} x={cx + 29} y={ay(rpct) - off} text-anchor="middle">{rpct.toFixed(1)}%</text>
+              <text class="pf-tick" font-size={A_LABEL} x={cx} y={AH - 12} text-anchor="middle">{s.t}</text>
+            </g>
+          );
+        })}
+      </svg>
 
-    <!-- ── B. growth line ── -->
-    <svg class="pf-svg pf-view-growth" viewBox={`0 0 ${AW} ${AH}`} role="img"
-         aria-label="Portfolio against the VN-Index, rebased to 100">
-      {gridVal.map((v) => (
-        <g class="pf-grid">
-          <line x1={APL} x2={AW - APR} y1={by(v)} y2={by(v)} />
-          <text font-size={A_LABEL} x={APL - 10} y={by(v) + 5} text-anchor="end">{v}</text>
+      <!-- ── B. growth line ── -->
+      <svg class="pf-svg pf-view-growth" viewBox={`0 0 ${AW} ${AH}`} role="img" aria-label={L.svgGrowth}
+           data-plot="growth" data-points={JSON.stringify(growthPoints)} data-w={AW}>
+        {gridVal.map((v) => (
+          <g class="pf-grid">
+            <line x1={APL} x2={AW - APR} y1={by(v)} y2={by(v)} />
+            <text font-size={A_LABEL} x={APL - 10} y={by(v) + 5} text-anchor="end">{v}</text>
+          </g>
+        ))}
+        <path class="pf-area" d={bArea} />
+        <path class="pf-vnline" d={bLine(vn)} />
+        <path class="pf-pfline" d={bLine(pf)} />
+        {dateMarks.map((m) => (
+          <text class="pf-tick" font-size={A_LABEL} x={m.x} y={AH - 12} text-anchor={m.anchor}>{m.label}</text>
+        ))}
+        <text class="pf-endlab pf-endlab-pf" font-size={A_BODY} x={bx(41) - 6} y={by(pf[41]) - 12} text-anchor="end">{L.lgPortfolio} {pf[41].toFixed(1)}</text>
+        <text class="pf-endlab pf-endlab-vn" font-size={A_BODY} x={bx(41) - 6} y={by(vn[41]) + 20} text-anchor="end">{L.lgIndex} {vn[41].toFixed(1)}</text>
+
+        <!-- crosshair, positioned by the motion script (CSS-only default: hidden) -->
+        <g class="pf-x" aria-hidden="true">
+          <line class="pf-x-line" x1="0" x2="0" y1={APT} y2={APT + AIH} />
+          <circle class="pf-x-dot pf-x-pf" cx="0" cy="0" r="5" />
+          <circle class="pf-x-dot pf-x-vn" cx="0" cy="0" r="5" />
         </g>
-      ))}
-      <path class="pf-area" d={bArea} />
-      <path class="pf-vnline" d={bLine(vn)} />
-      <path class="pf-pfline" d={bLine(pf)} />
-      {dateMarks.map((m) => (
-        <text class="pf-tick" font-size={A_LABEL} x={m.x} y={AH - 12} text-anchor={m.anchor}>{m.label}</text>
-      ))}
-      <text class="pf-endlab pf-endlab-pf" font-size={A_BODY} x={bx(41) - 6} y={by(pf[41]) - 12} text-anchor="end">Portfolio {pf[41].toFixed(1)}</text>
-      <text class="pf-endlab pf-endlab-vn" font-size={A_BODY} x={bx(41) - 6} y={by(vn[41]) + 20} text-anchor="end">VN-Index {vn[41].toFixed(1)}</text>
-    </svg>
+      </svg>
+
+      <div class="pf-tip" aria-hidden="true" data-pf={L.pf} data-vn={L.vn}>
+        <b class="pf-tip-d">—</b>
+        <span class="pf-tip-pf">—</span>
+        <span class="pf-tip-vn">—</span>
+      </div>
+    </div>
   </figure>
 
   <!-- ══ weekly strip ══ -->
   <figure class="pf-weekfig">
     <figcaption class="pf-cap">
       <span class="pf-maintabs">
-        <label for="pfweek-cum">Cumulative</label>
-        <label for="pfweek-bar">Per week</label>
+        <label for="pfweek-cum">{L.cumTab}</label>
+        <label for="pfweek-bar">{L.wkTab}</label>
       </span>
-      <span class="pf-cap-sub">9 weeks · index points</span>
+      <span class="pf-cap-sub">{L.wkMeta}</span>
     </figcaption>
-    <svg class="pf-svg pf-view-cum" viewBox={`0 0 ${WW} ${WH}`} role="img"
-         aria-label="Cumulative portfolio return by week">
+    <svg class="pf-svg pf-view-cum" viewBox={`0 0 ${WW} ${WH}`} role="img" aria-label={L.svgWeek}>
       {[0, 3, 6].map((v) => (
         <g class="pf-grid">
           <line x1={WPL} x2={WW - WPR} y1={wy(v)} y2={wy(v)} />
@@ -214,8 +320,8 @@ const wline = weeks.map((k, i) => `${i ? 'L' : 'M'}${wcx(i).toFixed(1)} ${wy(k.c
 
   <div class="pf-foot">
     <span class="pf-claim">
-      {headline.hacWeight * 100}% of capital in HAC carried <b>{fmtPct(headline.hacRisk)}</b> of the risk
+      {headline.hacWeight * 100}% {L.claimCapital} <b>{fmtPct(headline.hacRisk)}</b> {L.claimRisk}
     </span>
-    <a class="pf-open" href={withBase('case-study')}>Full dashboard →</a>
+    <a class="pf-open" href={withBase('case-study')}>{L.open}</a>
   </div>
 </div>

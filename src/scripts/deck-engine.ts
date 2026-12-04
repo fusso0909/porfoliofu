@@ -11,16 +11,14 @@
 
 type Mode = 'deck' | 'read' | 'doc';
 
-const NAMES = [
-  'Cover',
-  'Profile',
-  'Experience',
-  'Project 01',
-  'Project 02',
-  'Binh Duong fit',
-  'Capabilities',
-  'Contact',
-];
+/**
+ * Slide names come from the page itself: DeckPage renders each section with an
+ * `aria-label` in the page's own language, so the dots, the aria-live text and
+ * the deep-link names can never fall out of step with the slide headings.
+ */
+function namesFromDeck(slides: HTMLElement[]): string[] {
+  return slides.map((s, i) => s.getAttribute('aria-label') || `Slide ${i + 1}`);
+}
 
 const memStore: Record<string, string> = {};
 
@@ -42,7 +40,7 @@ function storeSet(key: string, value: string | number): void {
   }
 }
 
-function boot(): void {
+function bootDeck(): void {
   const slides = Array.from(document.querySelectorAll<HTMLElement>('.slide'));
   const dotsWrap = document.getElementById('dots');
   const pg = document.getElementById('pg');
@@ -58,6 +56,7 @@ function boot(): void {
   if (!slides.length || !deck || !dotsWrap || !pg || !pgt || !prog || !btnPrev || !btnNext) return;
 
   const N = slides.length;
+  const NAMES = namesFromDeck(slides);
   let cur = 0;
   let lock = false;
 
@@ -122,7 +121,7 @@ function boot(): void {
         s.classList.toggle('active', k === i);
         s.classList.toggle('prev', k < i);
       });
-      prog!.style.width = `${N > 1 ? (i / (N - 1)) * 100 : 100}%`;
+      prog!.style.transform = `scaleX(${N > 1 ? i / (N - 1) : 1})`;
       if (i > 0) hint?.classList.add('gone');
     }
 
@@ -135,7 +134,11 @@ function boot(): void {
     btnNext!.disabled = i === N - 1;
 
     if (changed && !quiet && live) {
-      live.textContent = `Slide ${i + 1} of ${N}, ${NAMES[i]}`;
+      const tpl = live.dataset.tpl || 'Slide {i} of {n}, {name}';
+      live.textContent = tpl
+        .replace('{i}', String(i + 1))
+        .replace('{n}', String(N))
+        .replace('{name}', NAMES[i]);
     }
 
     storeSet('pxp-slide', i);
@@ -143,6 +146,13 @@ function boot(): void {
       history.replaceState(null, '', `#s${i + 1}`);
     } catch {
       /* file:// in some browsers blocks replaceState */
+    }
+
+    // tell the motion script which slide is live, so its numbers can run
+    try {
+      window.dispatchEvent(new CustomEvent('pxp:slide', { detail: { el: slides[i], i } }));
+    } catch {
+      /* very old engines: the MutationObserver path still covers deck mode */
     }
   }
 
@@ -246,7 +256,7 @@ function boot(): void {
       const d = document.documentElement;
       const max = d.scrollHeight - d.clientHeight || 1;
       const top = window.pageYOffset || d.scrollTop || 0;
-      prog!.style.width = `${Math.max(0, Math.min(100, (top / max) * 100))}%`;
+      prog!.style.transform = `scaleX(${Math.max(0, Math.min(1, top / max))})`;
     },
     { passive: true },
   );
@@ -381,6 +391,15 @@ function boot(): void {
     if (m) navigate(parseInt(m[1], 10) - 1);
   });
 
+  /* ── language switch keeps the slide you were on ── */
+  const langsw = document.getElementById('langsw') as HTMLAnchorElement | null;
+  if (langsw) {
+    langsw.addEventListener('click', () => {
+      const h = location.hash.match(/^#s\d+$/);
+      if (h) langsw.href = langsw.href.split('#')[0] + h[0];
+    });
+  }
+
   let rzT = 0;
   function onResize(): void {
     window.clearTimeout(rzT);
@@ -406,7 +425,7 @@ function boot(): void {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', boot, { once: true });
+  document.addEventListener('DOMContentLoaded', bootDeck, { once: true });
 } else {
-  boot();
+  bootDeck();
 }

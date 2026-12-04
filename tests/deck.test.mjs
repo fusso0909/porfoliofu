@@ -194,7 +194,6 @@ test('the eight slide sections carry the new copy', () => {
   assert.match(html, /I clean and verify transaction data, then turn it into numbers a factory floor can act on\./);
   assert.match(html, /One small holding carried half the risk\./);
   assert.match(html, /Graduate\. Analyst in progress\./);
-  assert.match(html, /Three months on a bank floor\./);
   assert.match(html, /I read what the plants are hiring for\./);
   assert.match(html, /What I bring to a desk\./);
   assert.match(html, /I check the numbers before I believe them\./);
@@ -204,4 +203,176 @@ test('the eight slide sections carry the new copy', () => {
   // and the cut lines are gone
   assert.ok(!/Stock Market · Industrial Finance/.test(html), 'the duplicate cover line is retired');
   assert.ok(!/Date of birth/.test(html), 'date of birth is off the profile slide');
+});
+
+/* ── availability, in both languages ────────────────────────────────────────
+   The deck used to say "Available 11/2026", which reads as a start date six
+   months out to a HR reader who is hiring this week. The claim is now
+   "available now" and no date may creep back in. */
+
+const vi = readFileSync(new URL('../dist/vi/index.html', import.meta.url), 'utf8');
+
+test('both languages say "available now" and neither prints a start date', () => {
+  assert.match(html, /Available now/);
+  assert.match(vi, /Có thể đi làm ngay/);
+  for (const [name, page] of [['en', html], ['vi', vi]]) {
+    assert.ok(!/Available (?:from )?11\/2026/i.test(page), `${name} still offers 11/2026`);
+    assert.ok(!/November 2026/.test(page), `${name} still says November 2026`);
+    assert.ok(!/sẵn sàng từ|từ 11\/2026/i.test(page), `${name} still names a start date`);
+  }
+});
+
+test('the experience headline no longer claims a factory or a bank floor', () => {
+  // The slide is a bank branch; "operating floor" / "bank floor" reads as a
+  // claim a factory HR manager has standing to doubt.
+  for (const [name, page] of [['en', html], ['vi', vi]]) {
+    assert.ok(!/operating floor/i.test(page), `${name} claims an operating floor`);
+    assert.ok(!/bank floor/i.test(page), `${name} claims a bank floor`);
+    assert.ok(!/sàn nhà máy/i.test(page), `${name} claims a factory floor`);
+  }
+  assert.match(html, /Real documents, real numbers at MB Bank Binh Duong\./);
+  assert.match(vi, /Làm việc với chứng từ và số liệu thật tại MB Bình Dương\./);
+});
+
+/* ── bilingual site ─────────────────────────────────────────────────────────
+   Two real pages, not one page and a JS toggle: a Vietnamese search result
+   must land on Vietnamese meta and a Vietnamese <html lang>. */
+
+test('/vi is a real page in Vietnamese, linked to the English one', () => {
+  assert.match(vi, /<html lang="vi"/);
+  assert.match(html, /<html lang="en"/);
+  assert.match(vi, /<meta name="description" content="[^"]*Có thể đi làm ngay[^"]*"/);
+  assert.match(html, /<meta name="description" content="[^"]*Available now[^"]*"/);
+  // hreflang both ways, so neither page is an orphan
+  assert.match(html, /hreflang="vi"/);
+  assert.match(vi, /hreflang="en"/);
+  assert.match(html, /hreflang="x-default"/);
+  // the switch is a link to the other build, not a script
+  assert.match(html, /class="langsw"[^>]*href="[^"]*vi\/?"/);
+  assert.match(vi, /class="langsw"[^>]*href="[^"]*"/);
+  assert.ok(!/langsw[^>]*href="[^"]*vi\/"[^>]*>[\s\S]{0,40}>\s*VI</.test(vi), 'the VI page must offer EN');
+});
+
+test('each language links to its own CV and offers the other one', () => {
+  assert.match(html, /files\/PhamXuanPhu_CV_EN\.pdf/);
+  assert.match(vi, /files\/PhamXuanPhu_CV_VI\.pdf/);
+  const enAlt = html.match(/files\/PhamXuanPhu_CV_VI\.pdf/);
+  const viAlt = vi.match(/files\/PhamXuanPhu_CV_EN\.pdf/);
+  assert.ok(enAlt, 'the English page must link the Vietnamese CV');
+  assert.ok(viAlt, 'the Vietnamese page must link the English CV');
+});
+
+test('the numbers are identical in both languages', () => {
+  // One set of figures, two sets of words: if a number differs between the two
+  // builds, a translation has been edited into a number.
+  const figures = ['51.76', '0.1483', '2535', '0.0452', '1,245', '268', '99', '70%', '68%', '3.45'];
+  for (const f of figures) {
+    assert.ok(html.includes(f), `en missing ${f}`);
+    assert.ok(vi.includes(f), `vi missing ${f}`);
+  }
+});
+
+/* ── motion: present, cheap, and off on request ─────────────────────────── */
+
+const motion = readFileSync(new URL('../src/scripts/motion.ts', import.meta.url), 'utf8');
+
+test('motion is opt-out for prefers-reduced-motion', () => {
+  assert.match(motion, /prefers-reduced-motion: reduce/);
+  assert.match(motion, /if \(reduce\.matches\)/);
+  // reduced motion lands on the authored string, never on a partially counted one
+  assert.match(motion, /el\.textContent = raw/);
+});
+
+test('nothing animates layout: no width/height/top/left transitions', () => {
+  const css = readFileSync(new URL('../src/styles/deck.css', import.meta.url), 'utf8')
+    + readFileSync(new URL('../src/styles/dashboard.css', import.meta.url), 'utf8');
+  const bad = [...css.matchAll(/transition:\s*([^;}]+)/g)]
+    .map((m) => m[1])
+    .flatMap((v) => v.split(','))
+    .map((v) => v.trim())
+    .filter((v) => /^(width|height|top|left|right|bottom|margin|padding)\b/.test(v));
+  // the progress bar is the one width transition, and it is a 2px rule
+  assert.deepEqual(bad.filter((v) => !v.startsWith('width .5')), []);
+});
+
+test('the count-up values are all in the HTML already', () => {
+  // [data-count] is a hint for the script; the text a reader or a crawler sees
+  // must be the final figure, so print and no-JS never show a zero.
+  for (const v of ['51.76%', '0.1483', '1,245', '268', '99']) {
+    assert.ok(html.includes(`data-count="${v}"`) || html.includes(`>${v}<`), `missing ${v}`);
+  }
+  // and every animated figure carries its own final text as a sibling text node
+  const tags = html.match(/data-count="[^"]*"[^>]*>[^<]*/g) ?? [];
+  assert.ok(tags.length > 10, `expected many counted figures, found ${tags.length}`);
+  for (const tag of tags) {
+    const [, value, text] = tag.match(/data-count="([^"]*)"[^>]*>([^<]*)/) ?? [];
+    assert.ok(text && text.trim().length, `empty text for data-count="${value}"`);
+  }
+});
+
+test('the email is copyable and the copy has a toast to land in', () => {
+  assert.match(html, /data-copy="phamxuanphu0909@gmail\.com"/);
+  assert.match(html, /id="toast"/);
+  assert.match(motion, /navigator\.clipboard/);
+  // the visible address is still a mailto:, so a reader who prefers a mail
+  // client is not forced through the clipboard
+  assert.match(html, /href="mailto:phamxuanphu0909@gmail\.com"/);
+  // and a modifier-click must still reach the mail client, not be swallowed
+  assert.match(motion, /ev\.metaKey \|\| ev\.ctrlKey \|\| ev\.shiftKey \|\| ev\.altKey/);
+});
+
+/* ── no English prose on the Vietnamese page ────────────────────────────────
+   Proper nouns and tickers are shared by design (MB Bank, Excel, VN-Index,
+   TSC). Prose is not: an untranslated string is the most likely regression in
+   a two-language build, and it is invisible to a reader who only opens `/`. */
+
+test('the Vietnamese page carries no English prose', () => {
+  const visible = (h) =>
+    h
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, '\n')
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+  const enLines = new Set(visible(html));
+  const allow = [
+    /^PX PH/, /^MB Bank$/, /^Excel/, /^PivotTable$/, /^XLOOKUP$/, /^Power Query$/,
+    /^Word$/, /^PowerPoint$/, /^Solver$/, /^R$/, /^ADF$/, /^Student-t$/, /^GARCH$/, /^VAR$/,
+    /^(TSC|COM|HAC|ICT|VFG)$/, /^VN-Index/, /^UEH$/, /^GPA/, /^TOEIC/, /^MOS/, /^MISA/,
+    /^NAV tracking$/, /^MCR attribution$/, /^Excel Solver$/, /^FP&A/, /^VAS$/, /^VAT/,
+    /^CareerViet/, /^Pham Xuan Phu$/, /^Base$/, /^Hold-out$/, /^Sharpe$/, /^W\d$/,
+  ];
+  const leaks = visible(vi).filter(
+    (line) =>
+      !allow.some((re) => re.test(line)) &&
+      enLines.has(line) &&
+      /[a-z]{3,}\s+[a-z]{3,}/.test(line),
+  );
+  assert.deepEqual([...new Set(leaks)], [], 'English prose found on /vi/');
+});
+
+/* ── the crosshair must use the SVG's own coordinate system ────────────────
+   A 620x430 viewBox inside a wider panel is letterboxed, so clientX/svgWidth
+   is not a viewBox coordinate. It reported 26/03 while the pointer was on
+   20/03 — a plausible-looking number, which is the worst kind of bug. */
+
+test('the crosshair maps pixels through getScreenCTM, not a width ratio', () => {
+  assert.match(motion, /getScreenCTM\(\)/);
+  assert.match(motion, /matrixTransform\(ctm\.inverse\(\)\)/);
+  assert.ok(
+    !/\(ev\.clientX - box\.left\) \/ box\.width/.test(motion),
+    'clientX/box.width is wrong: the viewBox is letterboxed inside the panel',
+  );
+  // the keyboard path maps back through the same matrix, so the tooltip lands
+  // under the dot rather than at a re-derived guess
+  assert.match(motion, /pt\.matrixTransform\(ctm\)\.x/);
+});
+
+test('the chart end-labels are localised', () => {
+  // They sat inside an SVG <text> node, so they were the one piece of prose the
+  // copy dictionary did not reach.
+  assert.match(html, /pf-endlab-pf[^>]*>portfolio 101\.6/);
+  assert.match(vi, /pf-endlab-pf[^>]*>danh mục 101\.6/);
 });

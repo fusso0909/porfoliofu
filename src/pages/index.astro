@@ -1,31 +1,6 @@
 ---
-import DeckLayout from '../layouts/DeckLayout.astro';
-import SlideCover from '../components/slides/SlideCover.astro';
-import SlideProfile from '../components/slides/SlideProfile.astro';
-import SlideExperience from '../components/slides/SlideExperience.astro';
-import SlideProjectPortfolio from '../components/slides/SlideProjectPortfolio.astro';
-import SlideProjectVN30 from '../components/slides/SlideProjectVN30.astro';
-import SlideBinhDuongFit from '../components/slides/SlideBinhDuongFit.astro';
-import SlideCapabilities from '../components/slides/SlideCapabilities.astro';
-import SlideContact from '../components/slides/SlideContact.astro';
-import { person } from '../data/profile';
-
-const title = `${person.name} — Portfolio CV`;
-const description =
-  'Pham Xuan Phu — Finance and Banking at UEH. Portfolio optimisation, econometrics in R, and an analysis of 268 Binh Duong job ads. Available from November 2026.';
+/** English deck, served at `/`. The deck markup lives in components/DeckPage.astro. */
+import DeckPage from '../components/DeckPage.astro';
 ---
 
-<DeckLayout title={title} description={description}>
-  <SlideCover />
-  <SlideProfile />
-  <SlideExperience />
-  <SlideProjectPortfolio />
-  <SlideProjectVN30 />
-  <SlideBinhDuongFit />
-  <SlideCapabilities />
-  <SlideContact />
-
-  <script>
-    import '../scripts/deck-engine';
-  </script>
-</DeckLayout>
+<DeckPage lang="en" />

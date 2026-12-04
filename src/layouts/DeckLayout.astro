@@ -1,4 +1,12 @@
 ---
+/**
+ * Deck chrome. Locked to one 1920×1080 viewport (`html,body{height:100%;
+ * overflow:hidden}` in tokens.css); the engine scales the stage to fit.
+ *
+ * Both languages render this layout with a different `lang` prop, so the head
+ * carries the right <html lang>, the right description and a hreflang pair.
+ * Search engines see two real pages, not one page and a JS toggle.
+ */
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/deck.css';
@@ -8,73 +16,96 @@ import BrandMark from '../components/chrome/BrandMark.astro';
 import ModeSwitch from '../components/chrome/ModeSwitch.astro';
 import SideNav from '../components/chrome/SideNav.astro';
 import Pager from '../components/chrome/Pager.astro';
-import { ACTIVE } from '../data/i18n';
+import LangSwitch from '../components/chrome/LangSwitch.astro';
+import { uiFor, htmlLang, langPath, type Lang } from '../data/i18n';
 import { withBase } from '../data/paths';
 
 interface Props {
-  title: string;
-  description: string;
+  lang: Lang;
 }
-const { title, description } = Astro.props;
+const { lang } = Astro.props;
+const t = uiFor(lang);
+
 const site = Astro.site ?? new URL('https://porfoliofu.vercel.app');
 // Astro.url.pathname already includes the base when `base` is set, so do not
 // prepend it again — only build the absolute asset URLs from it.
 const canonical = new URL(Astro.url.pathname, site);
 const og = new URL(withBase('og-cover.png'), site);
-const t = ACTIVE;
+const enUrl = new URL(withBase(''), site);
+const viUrl = new URL(withBase('vi/'), site);
 
-// Person + ProfilePage schema: lets Google show the role, location and
-// availability directly in the result card.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
+  inLanguage: htmlLang[lang],
   mainEntity: {
     '@type': 'Person',
-    name: 'Pham Xuan Phu',
+    name: lang === 'vi' ? 'Phạm Xuân Phú' : 'Pham Xuan Phu',
+    alternateName: lang === 'vi' ? 'Pham Xuan Phu' : 'Phạm Xuân Phú',
     email: 'mailto:phamxuanphu0909@gmail.com',
     telephone: '+84559708808',
-    jobTitle: 'Finance & Banking graduate — cost accounting / FP&A',
+    jobTitle:
+      lang === 'vi'
+        ? 'Tài chính – Ngân hàng, hướng kế toán giá thành và FP&A'
+        : 'Finance & Banking graduate — cost accounting / FP&A',
     address: {
       '@type': 'PostalAddress',
-      addressLocality: 'Ho Chi Minh City',
+      addressLocality: lang === 'vi' ? 'TP. Hồ Chí Minh' : 'Ho Chi Minh City',
       addressCountry: 'VN',
     },
     alumniOf: {
       '@type': 'CollegeOrUniversity',
-      name: 'University of Economics Ho Chi Minh City (UEH)',
+      name:
+        lang === 'vi'
+          ? 'Đại học Kinh tế TP. Hồ Chí Minh (UEH)'
+          : 'University of Economics Ho Chi Minh City (UEH)',
     },
     knowsAbout: [
       'Advanced Excel',
-      'Portfolio optimisation',
-      'Risk attribution',
-      'Econometrics (R)',
-      'Cost accounting',
+      lang === 'vi' ? 'Tối ưu danh mục' : 'Portfolio optimisation',
+      lang === 'vi' ? 'Phân tích rủi ro' : 'Risk attribution',
+      lang === 'vi' ? 'Kinh tế lượng (R)' : 'Econometrics (R)',
+      lang === 'vi' ? 'Kế toán giá thành' : 'Cost accounting',
     ],
-    sameAs: [canonical.href],
+    sameAs: [enUrl.href, viUrl.href],
+    // The single most important structured fact for this CV: he is hireable now.
+    seeks: {
+      '@type': 'Demand',
+      availabilityStarts: new Date().toISOString().slice(0, 10),
+      availableAtOrFrom: {
+        '@type': 'Place',
+        name: lang === 'vi' ? 'Bình Dương · TP. Hồ Chí Minh' : 'Binh Duong · Ho Chi Minh City',
+      },
+    },
   },
 };
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={htmlLang[lang]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
     <link rel="canonical" href={canonical.href} />
+    <link rel="alternate" hreflang="en" href={enUrl.href} />
+    <link rel="alternate" hreflang="vi" href={viUrl.href} />
+    <link rel="alternate" hreflang="x-default" href={enUrl.href} />
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'vi' ? 'en_US' : 'vi_VN'} />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={og.href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={t.title} />
+    <meta name="twitter:description" content={t.description} />
     <meta name="twitter:image" content={og.href} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
@@ -86,22 +117,24 @@ const jsonLd = {
       rel="stylesheet"
     />
   </head>
-  <body>
+  <body data-lang={lang} data-copied={t.copied} data-copy-failed={t.copyFailed}>
     <div class="progress" id="prog"></div>
-    <div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
+    <div id="live" class="sr" aria-live="polite" aria-atomic="true" data-tpl={t.liveTpl}></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <div class="chrome">
       <div class="brand">
         <BrandMark />
-        <b>{t.brand.mark}</b> <span>{t.brand.suffix}</span>
+        <b>{t.brandMark}</b> <span>{t.brandSuffix}</span>
       </div>
-      <ModeSwitch />
-      <SideNav />
-      <Pager />
+      <ModeSwitch lang={lang} />
+      <LangSwitch lang={lang} />
+      <SideNav lang={lang} />
+      <Pager lang={lang} />
       <div class="hint" id="hint">{t.hint}</div>
     </div>
 
-    <main class="deck" id="deck">
+    <main class="deck" id="deck" lang={htmlLang[lang]}>
       <slot />
     </main>
 
