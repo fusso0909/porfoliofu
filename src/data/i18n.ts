@@ -19,11 +19,22 @@ export function both<T>(en: T, vi: T): Record<Lang, T> {
   return { en, vi };
 }
 
-/** Read a paired value by language. Anything unpaired passes through. */
+/**
+ * Read a paired value by language.
+ *
+ * A missing branch is a translation bug, not a runtime condition, so it fails
+ * the build instead of silently rendering English on the Vietnamese page —
+ * that silence is exactly how an untranslated string ships unnoticed. Anything
+ * that is not a pair passes through unchanged (a ticker, a file name, a date).
+ */
 export function pick<T>(v: Record<Lang, T> | T, lang: Lang): T {
   if (v && typeof v === 'object' && !Array.isArray(v) && 'en' in (v as Record<string, unknown>)) {
     const pair = v as Record<Lang, T>;
-    return pair[lang] ?? pair.en;
+    const value = pair[lang];
+    if (value === undefined) {
+      throw new Error(`i18n: missing "${lang}" branch for ${JSON.stringify(pair.en).slice(0, 60)}`);
+    }
+    return value;
   }
   return v as T;
 }
@@ -56,6 +67,8 @@ export interface UiCopy {
   slideNames: string[];
   /** Template for the aria-live announcement; {i} {n} {name}. */
   liveTpl: string;
+  /** aria-label for a nav dot. The dot itself is a number; this is the name. */
+  dotTpl: string;
   copied: string;
   copyFailed: string;
   copyHint: string;
@@ -87,6 +100,7 @@ export const ui: Record<Lang, UiCopy> = {
     langSwitchTitle: 'Xem bản tiếng Việt',
     slideNames: ['Cover', 'Profile', 'Experience', 'Project 01', 'Project 02', 'Binh Duong', 'Capabilities', 'Contact'],
     liveTpl: 'Slide {i} of {n}, {name}',
+    dotTpl: 'Slide {i}: {name}',
     copied: 'Email copied',
     copyFailed: 'Could not copy — select the address instead',
     copyHint: 'Click to copy',
@@ -97,7 +111,7 @@ export const ui: Record<Lang, UiCopy> = {
     backToSlide: '← back to slide 04',
     title: 'Pham Xuan Phu — Portfolio CV',
     description:
-      'Pham Xuan Phu — Finance and Banking at UEH. Portfolio optimisation, econometrics in R, and an analysis of 268 Binh Duong job ads. Available now.',
+      'Pham Xuan Phu — Finance and Banking at UEH. Portfolio optimisation, econometrics in R, and an analysis of {ads} Binh Duong job ads. Available now.',
     cvTitle: 'Pham Xuan Phu — CV',
     cvDescription:
       'One-page CV: Finance and Banking graduate (UEH), MB Bank internship in Binh Duong, advanced Excel, TOEIC 875. Available now.',
@@ -118,6 +132,7 @@ export const ui: Record<Lang, UiCopy> = {
     langSwitchTitle: 'Xem bản tiếng Anh',
     slideNames: ['Bìa', 'Hồ sơ', 'Kinh nghiệm', 'Dự án 01', 'Dự án 02', 'Bình Dương', 'Năng lực', 'Liên hệ'],
     liveTpl: 'Trang {i}/{n}, {name}',
+    dotTpl: 'Trang {i}: {name}',
     copied: 'Đã sao chép email',
     copyFailed: 'Không sao chép được — hãy bôi đen địa chỉ',
     copyHint: 'Bấm để sao chép',
@@ -128,7 +143,7 @@ export const ui: Record<Lang, UiCopy> = {
     backToSlide: '← về trang 04',
     title: 'Phạm Xuân Phú — Hồ sơ năng lực',
     description:
-      'Phạm Xuân Phú — Tài chính Ngân hàng, UEH. Tối ưu danh mục, kinh tế lượng bằng R, phân tích 268 tin tuyển dụng tại Bình Dương. Có thể đi làm ngay.',
+      'Phạm Xuân Phú — Tài chính Ngân hàng, UEH. Tối ưu danh mục, kinh tế lượng bằng R, phân tích {ads} tin tuyển dụng tại Bình Dương. Có thể đi làm ngay.',
     cvTitle: 'Phạm Xuân Phú — CV',
     cvDescription:
       'CV một trang: Tài chính Ngân hàng (UEH), thực tập MB Bank Bình Dương, Excel nâng cao, TOEIC 875. Có thể đi làm ngay.',
@@ -281,7 +296,7 @@ export const copy: Record<Lang, Copy> = {
     contactPhone: 'Phone',
     contactLocation: 'Location',
     contactCv: 'CV',
-    contactNote: 'Built from my CV, two projects and 268 job ads.',
+    contactNote: 'Built from my CV, two projects and {ads} job ads.',
   },
   vi: {
     availability: 'Có thể đi làm ngay',
@@ -349,7 +364,7 @@ export const copy: Record<Lang, Copy> = {
     contactPhone: 'Điện thoại',
     contactLocation: 'Địa điểm',
     contactCv: 'CV',
-    contactNote: 'Dựng từ CV, hai dự án và 268 tin tuyển dụng.',
+    contactNote: 'Dựng từ CV, hai dự án và {ads} tin tuyển dụng.',
   },
 };
 

@@ -5,6 +5,7 @@
  * and the Vietnamese version has to work on a phone first.
  */
 import { person } from '../../data/profile';
+import { sample } from '../../data/binhduong-market';
 import { withBase } from '../../data/paths';
 import { copyFor, cvFile, uiFor, otherLang, pick, type Lang } from '../../data/i18n';
 
@@ -46,7 +47,7 @@ const alt = otherLang(lang);
         </a>
       </div>
       <div class="close-note rv" style="--d:3">
-        <p class="tiny">{c.contactNote}</p>
+        <p class="tiny">{c.contactNote.replace('{ads}', String(sample.adsRead))}</p>
       </div>
     </div>
   </div>

@@ -324,13 +324,19 @@ function watchCopy(): void {
 
   document.querySelectorAll<HTMLElement>('[data-copy]').forEach((el) => {
     el.addEventListener('click', (ev) => {
-      // A plain click copies — that is what the hint promises, and a recruiter
-      // on a locked-down machine wants the address on the clipboard, not a
-      // popup mail window. A modifier-click still reaches the mailto:, which
-      // keeps the link honest for anyone who does want their mail client, and
-      // leaves the keyboard path (Enter opens it) intact.
+      // A plain POINTER click copies — that is what the hint promises, and a
+      // recruiter on a locked-down machine wants the address on the clipboard,
+      // not a popup mail window.
+      //
+      // Everything else must keep the link's real behaviour:
+      //   - modifier-click  → open the mail client in a new tab/window
+      //   - keyboard Enter  → also the mail client. A keyboard activation fires
+      //     a click with detail === 0 and no modifier keys, so testing only for
+      //     modifiers swallowed it and the comment below was a lie. `detail`
+      //     is the discriminator: it counts clicks, so a pointer press is ≥1.
       const modified = ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey;
-      if (modified) return;
+      const fromKeyboard = ev.detail === 0;
+      if (modified || fromKeyboard) return;
       ev.preventDefault();
       const value = el.dataset.copy ?? '';
       const fallback = () => say(legacy(value) ? ok : fail);

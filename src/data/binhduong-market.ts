@@ -11,6 +11,8 @@
 import { both } from './i18n';
 
 export const sample = {
+  /** Total ads read by hand before coding. Rendered on slide 6's funnel. */
+  adsRead: 268,
   allBinhDuongAds: 125,
   financeAnalystAds: 55,
   primarySample: 99,

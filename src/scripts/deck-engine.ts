@@ -74,7 +74,12 @@ function bootDeck(): void {
     const b = document.createElement('button');
     const label = NAMES[i] ?? slide.getAttribute('aria-label') ?? `Slide ${i + 1}`;
     b.type = 'button';
-    b.setAttribute('aria-label', `Slide ${i + 1}: ${label}`);
+    // The visible dot is just a number; this is the only thing a screen reader
+    // reads for it, so it must be in the page's language. The template comes
+    // from <body data-dot-tpl>, not from a literal — a hard-coded "Slide {i}:"
+    // made all eight dots on /vi/ announce English.
+    const dotTpl = document.body.dataset.dotTpl || 'Slide {i}: {name}';
+    b.setAttribute('aria-label', dotTpl.replace('{i}', String(i + 1)).replace('{name}', label));
     b.innerHTML = `<i></i><span class="tip">${label}</span>`;
     b.addEventListener('click', () => navigate(i));
     dotsWrap.appendChild(b);

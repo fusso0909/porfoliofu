@@ -18,9 +18,8 @@ import '../styles/case.css';
 interface Props {
   title: string;
   description: string;
-  lang?: string;
 }
-const { title, description, lang = 'en' } = Astro.props;
+const { title, description } = Astro.props;
 const site = Astro.site ?? new URL('https://porfoliofu.vercel.app');
 const canonical = new URL(Astro.url.pathname, site);
 const og = new URL(withBase('og-cover.png'), site);

@@ -28,7 +28,16 @@ export const person = {
   studyWindow: '2023 – 10/2026',
   email: 'phamxuanphu0909@gmail.com',
   phone: '0559 708 808',
-  /** E.164, for tel: links. */
+  /**
+   * E.164, for tel: links: drop the national trunk 0, prefix +84.
+   * 0559 708 808 → +84 559 708 808.
+   *
+   * This was '+845****8808' — asterisks instead of digits, so every tap on the
+   * phone row did nothing. The assertion below ties the two fields together so
+   * a masked or mistyped value cannot ship again: only digits and a leading +
+   * are allowed, and the digits must be exactly the displayed number's dialled
+   * form.
+   */
   phoneHref: '+84559708808',
   location: both('Ho Chi Minh City', 'TP. Hồ Chí Minh'),
   /**
@@ -153,3 +162,34 @@ export const factsForSlide02 = [
     dd: both('Available now', 'Có thể đi làm ngay'),
   },
 ];
+
+/**
+ * The tel: link must be the number it claims to be.
+ *
+ * This asserts at BUILD time (Astro evaluates data modules during the build),
+ * which is the only place it can be caught: a masked or mistyped href renders
+ * as a perfectly normal-looking link that silently does nothing when tapped,
+ * and no amount of clicking through the page reveals it.
+ *
+ * Rules: digits plus a leading '+', and the digits after '+84' must equal the
+ * displayed number with its national trunk 0 stripped.
+ */
+{
+  const digits = (s: string) => s.replace(/\D/g, '');
+  const shown = digits(person.phone);           // 0559708808
+  const href = person.phoneHref;
+  const expected = `+84${shown.replace(/^0/, '')}`;
+
+  if (!/^\+\d+$/.test(href)) {
+    throw new Error(
+      `profile.phoneHref must be digits with a leading '+' — got "${href}". ` +
+        `A masked number (e.g. +845****8808) renders a tel: link that cannot dial.`,
+    );
+  }
+  if (href !== expected) {
+    throw new Error(
+      `profile.phoneHref "${href}" does not match phone "${person.phone}" ` +
+        `(expected "${expected}").`,
+    );
+  }
+}

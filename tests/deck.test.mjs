@@ -376,3 +376,42 @@ test('the chart end-labels are localised', () => {
   assert.match(html, /pf-endlab-pf[^>]*>portfolio 101\.6/);
   assert.match(vi, /pf-endlab-pf[^>]*>danh mục 101\.6/);
 });
+
+
+// ── the tel: link, the nav dots and the copy handler ────────────────────────
+// All three shipped broken in ways no click-through reveals: a masked tel:
+// that silently cannot dial, eight dots announcing English on /vi/, and an
+// Enter key that copied instead of opening the mail client.
+
+const viHtml = readFileSync(new URL('../dist/vi/index.html', import.meta.url), 'utf8');
+const profileSrc = readFileSync(new URL('../src/data/profile.ts', import.meta.url), 'utf8');
+
+test('the tel: link is a dialable number, not a masked one', () => {
+  const shown = profileSrc.match(/phone:\s*'([^']+)'/)?.[1];
+  const href = profileSrc.match(/phoneHref:\s*'([^']+)'/)?.[1];
+  assert.ok(shown && href, 'phone / phoneHref missing from profile.ts');
+
+  assert.match(href, /^\+\d+$/, `phoneHref "${href}" must be digits with a leading +`);
+  const digits = (s) => s.replace(/\D/g, '');
+  assert.equal(href, '+84' + digits(shown).replace(/^0/, ''));
+
+  assert.ok(html.includes('href="tel:' + href + '"'), 'tel: href missing from the English page');
+  assert.ok(viHtml.includes('href="tel:' + href + '"'), 'tel: href missing from the Vietnamese page');
+  assert.ok(!/tel:\+[^"]*\*/.test(html), 'tel: href contains a masked (*) number');
+});
+
+test('the nav-dot aria-labels are localised, not hard-coded English', () => {
+  const engine = readFileSync(new URL('../src/scripts/deck-engine.ts', import.meta.url), 'utf8');
+  assert.ok(
+    !/aria-label',\s*`Slide \$\{/.test(engine),
+    'deck-engine still builds the dot aria-label from a literal "Slide " prefix',
+  );
+  assert.match(html, /data-dot-tpl="Slide \{i\}: \{name\}"/);
+  assert.match(viHtml, /data-dot-tpl="Trang \{i\}: \{name\}"/);
+});
+
+test('Enter on the email opens the mail client, a plain click copies', () => {
+  const motion = readFileSync(new URL('../src/scripts/motion.ts', import.meta.url), 'utf8');
+  assert.match(motion, /ev\.detail === 0/, 'the copy handler ignores keyboard activation (detail === 0)');
+  assert.match(motion, /modified \|\| fromKeyboard/, 'keyboard activation is not exempted alongside modifier-clicks');
+});
