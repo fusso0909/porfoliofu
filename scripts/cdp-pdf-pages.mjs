@@ -15,7 +15,7 @@ mkdirSync(outDir, { recursive: true });
 mkdirSync('C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chpdf', { recursive: true });
 
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`,
-  '--user-data-dir=C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chpdf',
+  `--user-data-dir=C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chpdf-r${process.pid}`,
   '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let wsUrl;

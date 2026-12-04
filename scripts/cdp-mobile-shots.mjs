@@ -8,10 +8,10 @@ const W = Number(process.argv[3] ?? 390), H = Number(process.argv[4] ?? 844);
 const outDir = process.argv[5] ?? 'shots/mobile';
 mkdirSync(outDir, { recursive: true });
 const PORT = 9340;
-const profile = 'C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chrome-mob';
+const profile = 'C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chrome-mob' + '-r' + process.pid;
 mkdirSync(profile, { recursive: true });
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu',
+  `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-application-cache', '--disk-cache-size=1',
   '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let wsUrl;

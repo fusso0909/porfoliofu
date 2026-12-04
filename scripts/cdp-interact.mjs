@@ -8,8 +8,8 @@ const url = process.argv[2];
 const W = 1920, H = 1080, PORT = 9351;
 mkdirSync('C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chint', { recursive: true });
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`,
-  '--user-data-dir=C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chint',
-  '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars',
+  `--user-data-dir=C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chint-r${process.pid}`,
+  '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-application-cache', '--disk-cache-size=1', '--hide-scrollbars',
   '--force-device-scale-factor=1', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let wsUrl;

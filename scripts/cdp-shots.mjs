@@ -18,7 +18,7 @@ mkdirSync(outDir, { recursive: true });
 
 const chrome = spawn(CHROME, [
   '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
-  '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars',
+  '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-application-cache', '--disk-cache-size=1', '--hide-scrollbars',
   '--force-device-scale-factor=1', `--window-size=${W},${H}`, 'about:blank',
 ], { stdio: 'ignore' });
 

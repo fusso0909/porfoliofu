@@ -7,8 +7,8 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const url = process.argv[2];
 const PORT = 9361;
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`,
-  '--user-data-dir=C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chxh',
-  '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars',
+  `--user-data-dir=C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chxh-r${process.pid}`,
+  '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-application-cache', '--disk-cache-size=1', '--hide-scrollbars',
   '--force-device-scale-factor=1', '--window-size=1920,1080', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let wsUrl;

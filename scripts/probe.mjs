@@ -5,8 +5,8 @@ const url = process.argv[2];
 const W = Number(process.argv[4] ?? 1920);
 const H = Number(process.argv[5] ?? 1080);
 const PORT = 9341;
-const profile = 'C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chp-' + PORT;
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
+const profile = 'C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chp-' + PORT + '-r' + process.pid;
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-application-cache', '--disk-cache-size=1', '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let wsUrl;
 for (let i = 0; i < 60; i++) {

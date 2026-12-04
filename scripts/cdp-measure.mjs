@@ -10,7 +10,7 @@ const W = Number(process.argv[3] ?? 1920);
 const H = Number(process.argv[4] ?? 1080);
 const PORT = 9333;
 
-const profile = 'C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chrome-measure';
+const profile = 'C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chrome-measure' + '-r' + process.pid;
 mkdirSync(profile, { recursive: true });
 
 const chrome = spawn(CHROME, [
@@ -19,7 +19,7 @@ const chrome = spawn(CHROME, [
   `--user-data-dir=${profile}`,
   '--no-first-run',
   '--no-default-browser-check',
-  '--disable-gpu',
+  '--disable-gpu', '--disable-application-cache', '--disk-cache-size=1',
   '--hide-scrollbars',
   '--force-device-scale-factor=1',
   `--window-size=${W},${H}`,

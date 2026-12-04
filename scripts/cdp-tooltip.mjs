@@ -10,7 +10,7 @@ const H = Number(process.argv[4] ?? 900);
 const PORT = 9371;
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`,
   '--user-data-dir=C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chtip',
-  '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars',
+  '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-application-cache', '--disk-cache-size=1', '--hide-scrollbars',
   '--force-device-scale-factor=1', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let wsUrl;

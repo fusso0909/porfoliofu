@@ -5,10 +5,10 @@ import { mkdirSync } from 'node:fs';
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const base = process.argv[2];
 const W = 1920, H = 1080, PORT = 9344;
-const profile = 'C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chrome-cont';
+const profile = 'C:/Users/ADMIN/AppData/Local/hermes/cache/scratch/chrome-cont' + '-r' + process.pid;
 mkdirSync(profile, { recursive: true });
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu',
+  `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-application-cache', '--disk-cache-size=1',
   '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let wsUrl;
